@@ -127,7 +127,7 @@ Development is **AI-assisted**. Artificial intelligence is used to help write, r
 
 We aim to make development transparent through updates to this repository and its progress indicator. Features will only be described as working once there is sufficient evidence from practical testing.
 
-Existing multiplayer work, including MultiVoid, will be evaluated as a potential foundation. Any reuse of third-party code will respect its applicable licenses and permissions.
+**Multiplayer foundation and credits:** This project plans to build on [Multivoid by VOTV-MP](https://github.com/VOTV-MP/Multivoid) as its initial technical foundation, retaining compatible components and adapting them to Voices of the Void 0.10.0_2. We acknowledge the original Multivoid contributors and their work. VotV Multiplayer is an independent project, not an official Multivoid release. Any reuse of third-party code will respect its applicable licenses, copyright notices and permissions.
 
 ### Availability and community
 
@@ -267,7 +267,7 @@ Die Entwicklung erfolgt **KI-gestützt**. Künstliche Intelligenz wird eingesetz
 
 Wir möchten die Entwicklung durch Aktualisierungen dieses Repositorys und seiner Fortschrittsanzeige transparent machen. Funktionen werden erst als funktionsfähig bezeichnet, wenn ausreichende praktische Testergebnisse vorliegen.
 
-Bestehende Multiplayer-Arbeit, darunter MultiVoid, wird als mögliche Grundlage geprüft. Bei einer Übernahme fremden Codes werden die jeweils geltenden Lizenzen und Berechtigungen beachtet.
+**Multiplayer-Grundlage und Danksagung:** Dieses Projekt soll auf [Multivoid von VOTV-MP](https://github.com/VOTV-MP/Multivoid) als anfänglicher technischer Grundlage aufbauen. Kompatible Komponenten werden beibehalten und an Voices of the Void 0.10.0_2 angepasst. Wir danken den ursprünglichen Multivoid-Mitwirkenden für ihre Arbeit. VotV Multiplayer ist ein unabhängiges Projekt und keine offizielle Multivoid-Veröffentlichung. Bei der Übernahme fremden Codes werden die jeweils geltenden Lizenzen, Copyright-Hinweise und Berechtigungen beachtet.
 
 ### Verfügbarkeit und Community
 
