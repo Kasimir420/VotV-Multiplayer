@@ -6,4 +6,5 @@
 - Closed P0-01 after owner approval of all six dispositions. Recorded the exclusions and the approved handling of version, player limit, sleep and cheat differences.
 - Recorded the P0-02 local build fingerprints, package and Blueprint comparison, compatibility matrix, and pending decisions before clean target checks.
 - Recorded owner approval of the four P0-02 dispositions, including separate official game files and disposable test saves.
+- Verified the official 0.10.0_2 distribution and documented the owner-operated P0-02 test handoff.
 - No playable mod build or implementation is claimed.
