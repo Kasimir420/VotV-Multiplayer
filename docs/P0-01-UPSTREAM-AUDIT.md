@@ -87,4 +87,4 @@ Environment: Windows 11 Pro x64 (10.0.26300), Git 2.56.1, no game or mod process
 | VoidRelay publication scope | Review the staged path list, run `git diff --cached --check` and compare the staged README object against the parent. Expect English audit and project-status documents only, no staging errors and an identical README object. | See [PROGRESS.md](../PROGRESS.md) for the staging result. |
 | Game/loader/build/session | Requires P0-02/P0-03 or later and a legitimate target installation. | NOT TESTED. No gameplay or compatibility result is inferred from this audit. |
 
-See the [deviation register](../PROGRESS.md#deviations-mandatory-immediate-alarm) for the pending owner decisions. The next roadmap task is P0-02 after the P0-01 gate is cleared.
+On 2026-12-05 the owner approved all six dispositions in the [deviation register](../PROGRESS.md#deviations-mandatory-immediate-alarm). The exact revision and reuse boundary are documented, the source notices are pinned by reference, and the audit commit contains only documentation. Unresolved and excluded material stays outside VoidRelay. P0-01 passed. Next task: P0-02.
