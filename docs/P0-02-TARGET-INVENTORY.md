@@ -1,6 +1,6 @@
 # P0-02 — Target installation inventory
 
-Status: static inventory recorded. Acceptance is blocked pending owner disposition of the findings in [PROGRESS.md](../PROGRESS.md#deviations-mandatory-immediate-alarm).
+Status: static inventory recorded. The owner approved all four dispositions on 2026-12-05. Official build verification and isolated runtime evidence are pending. See [PROGRESS.md](../PROGRESS.md#deviations-mandatory-immediate-alarm).
 
 ## Inputs and identity
 
@@ -44,4 +44,4 @@ Environment: Windows 11 Pro x64 (10.0.26300). Game artifacts are identified abov
 | Comparative cooked metadata | Use `repak unpack -o <temporary-directory> -i <exact-package-path>` for each selected asset and its `.uexp` where present. Use `UAssetGUI tojson <uasset> <temporary-json> VER_UE4_27` with UAssetGUI `1.1.0`. Summarize `FunctionExport` names, structs' `LoadedProperties` and DataTable row names. Compare shared shop prices by row name and the integer `price` field. | PASS for 22 target packages and 16 reference packages selected for metadata checks. Counts, field changes and observed differences are recorded above. The original-game files and metadata exports are confined to local scratch storage. |
 | Clean runtime, fixture saves, loader and multiplayer | Use a known `0.10.0_2` distribution in an isolated environment with valid disposable state. Follow the roadmap's staged test gates. | BLOCKED for vanilla observation in this environment. No in-game, loader or multiplayer behavior has been verified in this run. |
 
-Resume the affected work after the owner dispositions, starting with exact provenance confirmation and a clean, save-isolated target environment. P0-03 remains pending P0-02 acceptance.
+Resume with exact distribution identity and a clean, save-isolated target environment as approved. P0-03 remains pending P0-02 acceptance.

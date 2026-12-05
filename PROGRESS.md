@@ -4,7 +4,7 @@ Updated: 2026-12-05.
 
 - Verified progress toward stable release: **0%**
 - Current phase: P0 — Foundation
-- Current task: P0-02 — Target inventory, **BLOCKED** pending owner disposition of the findings below
+- Current task: P0-02 — Target inventory, **IN PROGRESS** following owner approval
 - Confirmed playable build: none
 - Stable release: none
 
@@ -17,7 +17,7 @@ All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. E
 | Task | Status | Evidence / result |
 | --- | --- | --- |
 | P0-01 | PASS | [Pinned-source audit, inventories and check results](docs/P0-01-UPSTREAM-AUDIT.md). Multivoid pin `d80b31f5c0e8340ad24500ff5a11896a0bfafa29`. Verified upstream identity and repository integrity, dependency metadata and source restrictions. Direct reuse failed the source comparison. No build, installation or host/client testing was required for the source audit or performed. All six dispositions are approved and unresolved material is excluded. Evidence commit: `bfcc51f61017204a26a72d3561102179b6fa8c4d`. |
-| P0-02 | BLOCKED | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. Exact distributor identity and clean target runtime evidence remain pending. |
+| P0-02 | IN PROGRESS | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. The four dispositions are approved. Exact distribution identity and clean runtime evidence remain pending. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -40,12 +40,14 @@ Recorded on 2026-12-05 CET during P0-01. In each row, the cited paths refer to t
 
 ### P0-02 findings — 2026-12-05 CET
 
-| ID | Task | Requirement and expected result | Observed evidence and impact | Proposed disposition | Status |
+The owner approved all four dispositions on 2026-12-05 after planning review. The underlying requirements are unchanged. Use a separate official installation and isolated disposable saves. Preserve existing installs, mods, configuration and personal game data.
+
+| ID | Task | Requirement and expected result | Observed evidence and impact | Owner decision approved on 2026-12-05 | Status |
 | --- | --- | --- | --- | --- | --- |
-| P0-02-D01 | P0-02 | TESTING.md requires legitimate target and disposable data for gameplay evidence. A vanilla baseline needs a clean environment. | Existing loader and shim files, prior Multivoid reports, and a cheat configuration are present in the discovered installation. The existing per-user VotV state is separate from the install directory. No clean vanilla behavior can be attributed to an ordinary launch of this setup. | Leave this setup intact. Use a clean distribution in an isolated profile with fresh disposable state, then perform only the checks relevant to P0-02 before advancing. | BLOCKED / awaiting owner decision |
-| P0-02-D02 | P0-02 | D02 specifies exactly `0.10.0_2`. Build recognition must distinguish it from the first `0.10.0` preview. | The directory and dated manifest are consistent with the official `_2` release. Packaged ProjectVersion says `0.10.0`, and the PE version resource has no discriminating value. The local PE stamp and pak index are reproducible, but their match to the original distributor archive is unverified. | Confirm the exact original official archive or an independently obtained clean distribution and cross-check PE stamp, pak index and hashes. Use that identity in P0-03 only after confirmation. | BLOCKED / awaiting owner decision |
-| P0-02-D03 | P0-02 | D08 and D11 require target inventory and save semantics. Old offsets and record shapes must not be used without verification. | Pak comparison and cooked metadata show new inventory interfaces and item representation, removal of old active paths and a changed save model with separate metadata and container assets. The documented `0.9.0n` direct adapter assumptions are incompatible. | Hold direct reuse of the old inventory and save adapters. Verify the target's active interactions and file writes with a disposable world. Plan adaptation within the relevant existing roadmap tasks. | BLOCKED / awaiting owner decision |
-| P0-02-D04 | P0-02 | D07 and P4 require the target's original prices and applicable existing economy behavior. | Parsed shop data shows 20 target-only rows and changed integer price fields in 28 of 473 shared rows. Copying prior catalog values would lose target behavior. Actual transaction outcomes are untested. | Keep the approved economy semantics. Derive and verify values from the target during P4, with no imported prior-version price table. | BLOCKED / awaiting owner decision |
+| P0-02-D01 | P0-02 | TESTING.md requires legitimate target and disposable data for gameplay evidence. A vanilla baseline needs a clean environment. | Existing loader and shim files, prior Multivoid reports, and a cheat configuration are present in the discovered installation. The existing per-user VotV state is separate from the install directory. No clean vanilla behavior can be attributed to an ordinary launch of this setup. | Use a separate, clean official `0.10.0_2` installation with isolated disposable saves. Preserve existing installations, mods, settings and personal saves. | APPROVED / verification pending |
+| P0-02-D02 | P0-02 | D02 specifies exactly `0.10.0_2`. Build recognition must distinguish it from the first `0.10.0` preview. | The directory and dated manifest are consistent with the official `_2` release. Packaged ProjectVersion says `0.10.0`, and the PE version resource has no discriminating value. The local PE stamp and pak index are reproducible, but their match to the original distributor archive is unverified. | Verify the exact `0.10.0_2` identity against the official distribution before relying on its build fingerprint. | APPROVED / verification pending |
+| P0-02-D03 | P0-02 | D08 and D11 require target inventory and save semantics. Old offsets and record shapes must not be used without verification. | Pak comparison and cooked metadata show new inventory interfaces and item representation, removal of old active paths and a changed save model with separate metadata and container assets. The documented `0.9.0n` direct adapter assumptions are incompatible. | Inspect active inventory and save behavior on the actual target. Keep unverified `0.9.0n` inventory and save implementations out of the port. | APPROVED / verification pending |
+| P0-02-D04 | P0-02 | D07 and P4 require the target's original prices and applicable existing economy behavior. | Parsed shop data shows 20 target-only rows and changed integer price fields in 28 of 473 shared rows. Copying prior catalog values would lose target behavior. Actual transaction outcomes are untested. | Preserve all original prices, items and economy mechanics of the target release. Confirm transaction behavior at the corresponding roadmap gate. | APPROVED / verification pending |
 
 ## README update requests
 
