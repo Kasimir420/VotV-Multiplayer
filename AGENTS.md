@@ -1,7 +1,7 @@
 # Development agent instructions
 
 ## Non-negotiable scope
-This is VotV Multiplayer for Voices of the Void **0.10.0_2**, a vanilla-first cooperative mod. Read [DECISIONS.md](DECISIONS.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md), [COMPATIBILITY.md](COMPATIBILITY.md) and [PROGRESS.md](PROGRESS.md) before working. The owner's explicit decisions prevail; do not silently reinterpret them.
+This is VoidRelay for Voices of the Void **0.10.0_2**, a vanilla-first cooperative mod. Read [DECISIONS.md](DECISIONS.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [TESTING.md](TESTING.md), [COMPATIBILITY.md](COMPATIBILITY.md) and [PROGRESS.md](PROGRESS.md) before working. The owner's explicit decisions prevail; do not silently reinterpret them.
 
 ## Work cycle
 1. Identify the next unblocked roadmap task and its exact expected outcome and acceptance criteria.
