@@ -5,6 +5,14 @@ A compile is not a gameplay test. A mocked test is not proof of live interoperab
 
 For every task record: task ID; commit/build/version; environment and mod versions; host/client roles; exact reproduction steps; expected vs observed; logs/screenshots/metrics with private material removed; PASS/FAIL/BLOCKED/NOT TESTED.
 
+## Owner-operated game testing
+
+- The owner personally performs every practical in-game test, including vanilla checks and host/client sessions. Agents may start the game only with the owner's explicit prior approval for that launch. Agents must never end a running VotV process.
+- Using Computer Use to operate the game requires explicit prior owner consent. Agents must never simulate keyboard or mouse input in-game or intervene in an active session.
+- Agents may independently run static analysis, builds, and automated checks that do not start the game.
+- For each handoff, provide the ready-to-use test build when the roadmap task produces one, the exact game and mod versions, setup and fixture instructions, ordered steps, expected outcomes, and the evidence to return. For vanilla checks, identify the exact official game build and isolated fixture.
+- Record practical tests as NOT TESTED until the owner reports the results. Wait for those results before advancing through any gate that requires them.
+
 ## Required matrix
 | Area | Conditions |
 | --- | --- |
