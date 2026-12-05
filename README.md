@@ -263,7 +263,7 @@ Alle nachfolgend genannten Funktionen sind **Entwicklungsziele**, keine Liste be
 
 Das Projekt soll mit möglichst vielen Community-Mods zusammenarbeiten. **People Multipack** hat dabei eine besondere Priorität für die Kompatibilitätstests.
 
-Das Originalspiel steht immer an erster Stelle. Die zusätzliche Mod-Kompatibilität wird schrittweise umgesetzt und überprüft. Die Unterstützung einzelner Drittanbieter-Mods gilt erst nach erfolgreichen Tests als bestätigt.
+Das Originalspiel steht immer an erster Stelle. Die zusätzliche Mod-Kompatibilität wird schrittweise umgesetzt und überprüft. Die Unterstützung eines bestimmten Drittanbieter-Mods ist nicht garantiert, solange keine erfolgreichen Tests vorliegen.
 
 ### Entwicklungsansatz
 
