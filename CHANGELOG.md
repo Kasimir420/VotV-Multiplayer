@@ -4,4 +4,5 @@
 - Established project scope, initial roadmap, architecture goals, acceptance and testing rules, compatibility priorities and progress register.
 - Recorded the P0-01 Multivoid source pin, component reuse decisions, dependency and notice inventory, and static audit evidence.
 - Closed P0-01 after owner approval of all six dispositions. Recorded the exclusions and the approved handling of version, player limit, sleep and cheat differences.
+- Recorded the P0-02 local build fingerprints, package and Blueprint comparison, compatibility matrix, and pending decisions before clean target checks.
 - No playable mod build or implementation is claimed.
