@@ -1,4 +1,4 @@
-# VotV Multiplayer
+# VoidRelay
 
 > **AI / translation notice:** This README was created with the assistance of AI. The Russian translation was also generated using AI and cannot be independently verified by the project maintainer. Please excuse any mistakes or awkward wording. If something seems unclear or incorrect, please refer to the [English version](#english), which is the authoritative version.
 >
@@ -21,7 +21,7 @@
 
 ### About the project
 
-**VotV Multiplayer** is an open-source community project with a simple goal: bring a reliable, authentic cooperative multiplayer experience to **Voices of the Void**, initially targeting game version **0.10.0_2**.
+**VoidRelay** is an open-source community project with a simple goal: bring a reliable, authentic cooperative multiplayer experience to **Voices of the Void**, initially targeting game version **0.10.0_2**.
 
 Voices of the Void is a game built around isolation, mysterious signals, exploration, everyday work at a remote research station and unexpected encounters. We want players to experience all of that together with their friends without losing what makes the original game special.
 
@@ -133,7 +133,7 @@ Development is **AI-assisted**. Artificial intelligence is used to help write, r
 
 We aim to make development transparent through updates to this repository and its progress indicator. Features will only be described as working once there is sufficient evidence from practical testing.
 
-**Multiplayer foundation and credits:** This project plans to build on [Multivoid by VOTV-MP](https://github.com/VOTV-MP/Multivoid) as its initial technical foundation, retaining compatible components and adapting them to Voices of the Void 0.10.0_2. We acknowledge the original Multivoid contributors and their work. VotV Multiplayer is an independent project, not an official Multivoid release. Any reuse of third-party code will respect its applicable licenses, copyright notices and permissions.
+**Multiplayer foundation and credits:** This project plans to build on [Multivoid by VOTV-MP](https://github.com/VOTV-MP/Multivoid) as its initial technical foundation, retaining compatible components and adapting them to Voices of the Void 0.10.0_2. We acknowledge the original Multivoid contributors and their work. VoidRelay is an independent project, not an official Multivoid release. Any reuse of third-party code will respect its applicable licenses, copyright notices and permissions.
 
 ### Availability and community
 
@@ -151,7 +151,7 @@ There is no promised release date. We prefer to release a stable multiplayer exp
 
 Original code published by this project is provided under the [MIT License](LICENSE). Third-party code and assets remain subject to their respective licenses. The license does not grant rights to redistribute the original game or its assets.
 
-VotV Multiplayer is an unofficial, independent community project. It is not an official Voices of the Void multiplayer update and is not affiliated with or endorsed by the game's developers. Voices of the Void and its original content belong to their respective rights holders.
+VoidRelay is an unofficial, independent community project. It is not an official Voices of the Void multiplayer update and is not affiliated with or endorsed by the game's developers. Voices of the Void and its original content belong to their respective rights holders.
 
 Players will need their own legitimate copy of the supported game version.
 
@@ -161,7 +161,7 @@ Players will need their own legitimate copy of the supported game version.
 
 ### Über das Projekt
 
-**VotV Multiplayer** ist ein quelloffenes Community-Projekt mit einem einfachen Ziel: eine zuverlässige, authentische Koop-Multiplayer-Erfahrung für **Voices of the Void** zu ermöglichen. Als erste Zielversion ist **0.10.0_2** vorgesehen.
+**VoidRelay** ist ein quelloffenes Community-Projekt mit einem einfachen Ziel: eine zuverlässige, authentische Koop-Multiplayer-Erfahrung für **Voices of the Void** zu ermöglichen. Als erste Zielversion ist **0.10.0_2** vorgesehen.
 
 Voices of the Void lebt von seiner Isolation, mysteriösen Signalen, Erkundung, der täglichen Arbeit an einer abgelegenen Forschungsstation und unerwarteten Begegnungen. Wir möchten, dass Spieler all das gemeinsam mit ihren Freunden erleben können, ohne dass das verloren geht, was das Originalspiel besonders macht.
 
@@ -273,7 +273,7 @@ Die Entwicklung erfolgt **KI-gestützt**. Künstliche Intelligenz wird eingesetz
 
 Wir möchten die Entwicklung durch Aktualisierungen dieses Repositorys und seiner Fortschrittsanzeige transparent machen. Funktionen werden erst als funktionsfähig bezeichnet, wenn ausreichende praktische Testergebnisse vorliegen.
 
-**Multiplayer-Grundlage und Danksagung:** Dieses Projekt soll auf [Multivoid von VOTV-MP](https://github.com/VOTV-MP/Multivoid) als anfänglicher technischer Grundlage aufbauen. Kompatible Komponenten werden beibehalten und an Voices of the Void 0.10.0_2 angepasst. Wir danken den ursprünglichen Multivoid-Mitwirkenden für ihre Arbeit. VotV Multiplayer ist ein unabhängiges Projekt und keine offizielle Multivoid-Veröffentlichung. Bei der Übernahme fremden Codes werden die jeweils geltenden Lizenzen, Copyright-Hinweise und Berechtigungen beachtet.
+**Multiplayer-Grundlage und Danksagung:** Dieses Projekt soll auf [Multivoid von VOTV-MP](https://github.com/VOTV-MP/Multivoid) als anfänglicher technischer Grundlage aufbauen. Kompatible Komponenten werden beibehalten und an Voices of the Void 0.10.0_2 angepasst. Wir danken den ursprünglichen Multivoid-Mitwirkenden für ihre Arbeit. VoidRelay ist ein unabhängiges Projekt und keine offizielle Multivoid-Veröffentlichung. Bei der Übernahme fremden Codes werden die jeweils geltenden Lizenzen, Copyright-Hinweise und Berechtigungen beachtet.
 
 ### Verfügbarkeit und Community
 
@@ -291,7 +291,7 @@ Es gibt kein verbindliches Veröffentlichungsdatum. Wir möchten lieber eine sta
 
 Der eigene, von diesem Projekt veröffentlichte Code steht unter der [MIT-Lizenz](LICENSE). Fremder Code und fremde Inhalte unterliegen weiterhin ihren jeweiligen Lizenzen. Die Lizenz gewährt keine Rechte zur Weiterverbreitung des Originalspiels oder seiner Inhalte.
 
-VotV Multiplayer ist ein inoffizielles, unabhängiges Community-Projekt. Es ist kein offizielles Multiplayer-Update für Voices of the Void und steht in keiner offiziellen Verbindung zu den Entwicklern des Spiels. Voices of the Void und seine originalen Inhalte gehören den jeweiligen Rechteinhabern.
+VoidRelay ist ein inoffizielles, unabhängiges Community-Projekt. Es ist kein offizielles Multiplayer-Update für Voices of the Void und steht in keiner offiziellen Verbindung zu den Entwicklern des Spiels. Voices of the Void und seine originalen Inhalte gehören den jeweiligen Rechteinhabern.
 
 Spieler benötigen eine eigene rechtmäßig bezogene Kopie der unterstützten Spielversion.
 
@@ -301,7 +301,7 @@ Spieler benötigen eine eigene rechtmäßig bezogene Kopie der unterstützten Sp
 
 ### О проекте
 
-**VotV Multiplayer** — это проект сообщества с открытым исходным кодом. Его цель проста: создать надёжный кооперативный мультиплеер для **Voices of the Void**, сохранив дух оригинальной игры. В первую очередь мод разрабатывается для версии **0.10.0_2**.
+**VoidRelay** — это проект сообщества с открытым исходным кодом. Его цель проста: создать надёжный кооперативный мультиплеер для **Voices of the Void**, сохранив дух оригинальной игры. В первую очередь мод разрабатывается для версии **0.10.0_2**.
 
 Voices of the Void — игра об изоляции, загадочных сигналах, исследовании окружающего мира, повседневной работе на отдалённой научной станции и неожиданных встречах. Мы хотим, чтобы игроки могли пережить всё это вместе с друзьями, не теряя того, что делает оригинальную игру особенной.
 
@@ -413,7 +413,7 @@ Voices of the Void — игра об изоляции, загадочных си
 
 Мы хотим сделать процесс разработки прозрачным, обновляя этот репозиторий и индикатор прогресса. Функции будут считаться работоспособными только при наличии достаточных результатов практического тестирования.
 
-**Основа мультиплеера и благодарности:** на начальном этапе мы планируем использовать [Multivoid от VOTV-MP](https://github.com/VOTV-MP/Multivoid) в качестве основы проекта, сохраняя совместимые компоненты и адаптируя их к Voices of the Void 0.10.0_2. Мы благодарим разработчиков и других участников оригинального проекта Multivoid за их работу. VotV Multiplayer — независимый проект, а не официальный релиз Multivoid. При использовании стороннего кода будут соблюдаться применимые лицензии, требования к сохранению уведомлений об авторских правах и условия полученных разрешений.
+**Основа мультиплеера и благодарности:** на начальном этапе мы планируем использовать [Multivoid от VOTV-MP](https://github.com/VOTV-MP/Multivoid) в качестве основы проекта, сохраняя совместимые компоненты и адаптируя их к Voices of the Void 0.10.0_2. Мы благодарим разработчиков и других участников оригинального проекта Multivoid за их работу. VoidRelay — независимый проект, а не официальный релиз Multivoid. При использовании стороннего кода будут соблюдаться применимые лицензии, требования к сохранению уведомлений об авторских правах и условия полученных разрешений.
 
 ### Доступность и сообщество
 
@@ -431,6 +431,6 @@ Voices of the Void — игра об изоляции, загадочных си
 
 Собственный код, публикуемый в рамках этого проекта, распространяется по [лицензии MIT](LICENSE). Сторонний код и ресурсы по-прежнему регулируются соответствующими лицензиями. Лицензия проекта не предоставляет прав на распространение оригинальной игры или её ресурсов.
 
-VotV Multiplayer — неофициальный, независимый проект сообщества. Он не является официальным многопользовательским обновлением Voices of the Void, не связан с разработчиками игры и не имеет их официального одобрения. Voices of the Void и оригинальный контент игры принадлежат соответствующим правообладателям.
+VoidRelay — неофициальный, независимый проект сообщества. Он не является официальным многопользовательским обновлением Voices of the Void, не связан с разработчиками игры и не имеет их официального одобрения. Voices of the Void и оригинальный контент игры принадлежат соответствующим правообладателям.
 
 Каждому игроку потребуется собственная легально полученная копия поддерживаемой версии игры.
