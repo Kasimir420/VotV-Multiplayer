@@ -8,4 +8,5 @@
 - Recorded owner approval of the four P0-02 dispositions, including separate official game files and disposable test saves.
 - Verified the official 0.10.0_2 distribution and documented the owner-operated P0-02 test handoff.
 - Accepted P0-02 with owner-reported vanilla observations and verified cooked inventory and save metadata. Recorded requirements for P2, P4 and P6.
+- Added the read-only P0-03 target-build check and recorded four static results plus loader qualification findings.
 - No playable mod build or implementation is claimed.

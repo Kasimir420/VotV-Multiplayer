@@ -4,7 +4,7 @@ Updated: 2026-12-06.
 
 - Verified progress toward stable release: **0%**
 - Current phase: P0 — Foundation
-- Current task: P0-03 — Build/bootstrap
+- Current task: P0-03 — Build/bootstrap, offline build check verified and loader integration paused
 - Confirmed playable build: none
 - Stable release: none
 
@@ -18,6 +18,7 @@ All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. E
 | --- | --- | --- |
 | P0-01 | PASS | [Pinned-source audit, inventories and check results](docs/P0-01-UPSTREAM-AUDIT.md). Multivoid pin `d80b31f5c0e8340ad24500ff5a11896a0bfafa29`. Verified upstream identity and repository integrity, dependency metadata and source restrictions. Direct reuse failed the source comparison. No build, installation or host/client testing was required for the source audit or performed. All six dispositions are approved and unresolved material is excluded. Evidence commit: `bfcc51f61017204a26a72d3561102179b6fa8c4d`. |
 | P0-02 | PASS | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. Official upload 20450350 matches the static inventory byte-for-byte for the launcher, shipping executable and base pak. Owner confirmed clean launch and new-world load. The expanded inventory/save matrix distinguishes owner observations, reproducible static checks and open questions for P2/P6. |
+| P0-03 | IN PROGRESS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Loader integration paused over enabled optional cheat/console mods. Native artifact and owner startup/shutdown evidence pending. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -48,6 +49,13 @@ The owner approved all four dispositions on 2026-12-05 after planning review. Th
 | P0-02-D02 | P0-02 | D02 specifies exactly `0.10.0_2`. Build recognition must distinguish it from the first `0.10.0` preview. | The directory and dated manifest are consistent with the official `_2` release. Packaged ProjectVersion says `0.10.0`, and the PE version resource has no discriminating value. The local PE stamp and pak index are reproducible, but their match to the original distributor archive is unverified. | Verify the exact `0.10.0_2` identity against the official distribution before relying on its build fingerprint. | RESOLVED / official build verified |
 | P0-02-D03 | P0-02 | D08 and D11 require target inventory and save semantics. Old offsets and record shapes must not be used without verification. | Pak comparison and cooked metadata show new inventory interfaces and item representation, removal of old active paths and a changed save model with separate metadata and container assets. The documented `0.9.0n` direct adapter assumptions are incompatible. | Inspect active inventory and save behavior on the actual target. Keep unverified `0.9.0n` inventory and save implementations out of the port. | RESOLVED for P0-02 / adapters and runtime checks tracked in P2 and P6 |
 | P0-02-D04 | P0-02 | D07 and P4 require the target's original prices and applicable existing economy behavior. | Parsed shop data shows 20 target-only rows and changed integer price fields in 28 of 473 shared rows. Copying prior catalog values would lose target behavior. Actual transaction outcomes are untested. | Preserve all original prices, items and economy mechanics of the target release. Confirm transaction behavior at the corresponding roadmap gate. | APPROVED / P4 validation pending |
+
+### P0-03 findings — 2026-12-06 CET
+
+| ID | Task | Requirement and expected result | Observed evidence and impact | Proposed disposition | Status |
+| --- | --- | --- | --- | --- | --- |
+| P0-03-D01 | P0-03 | D14 and the P0-01 disposition exclude gameplay cheats. The test loader setup must preserve vanilla gameplay. | The pinned UE4SS v4.0.0 developer archive enables `CheatManagerEnablerMod`, `ConsoleCommandsMod` and `ConsoleEnablerMod` in `ue4ss/Mods/mods.txt` by default. Using the stock setup would violate the loader test boundary. | Evaluate the official loader alone in a separate copy with optional mods absent or disabled. Keep those mods out of all VoidRelay artifacts. Qualify the exact loader and lifecycle through the owner test gate. | BLOCKED / awaiting owner disposition |
+| P0-03-D02 | P0-03 | P0-03 requires a clean reproducible native build. | Visual Studio is installed locally without the required x64 C++ workload. `vswhere -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64` returned no install and `vcvars64.bat` was absent. The offline file identity check is complete. | Use the repository's enabled GitHub Actions with an explicit Windows C++ toolchain for the native artifact. Record the runner and compiler versions, build output and owner test instructions. | BLOCKED for local native build / hosted route available |
 
 ## README update requests
 
