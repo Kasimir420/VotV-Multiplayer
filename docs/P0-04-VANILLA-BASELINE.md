@@ -1,6 +1,6 @@
 # P0-04 — Vanilla baseline and disposable save fixture
 
-Status: vanilla save/load and backup checks passed. Performance measurement outstanding.
+Status: accepted on 2026-12-06. See the owner result and authorized performance capture below.
 
 ## Verified preparation — 2026-12-06
 
@@ -36,4 +36,21 @@ The owner reports that the restored vanilla `VoidRelayP002` world loaded, saved,
 | Shutdown and errors | Owner reports a normal exit. The isolated `Saved/Logs` directory contains only an empty `cef3.log`, and the tested profile contains no crash dump, WER report or crash-context file. The logs supply no independent gameplay or shutdown confirmation. | PASS on owner report. No crash evidence found in the inspected profile. |
 | Vanilla FPS, CPU and RAM | No session measurement CSV, frame-time trace or other matching performance capture was found in the fixture, relevant game test folders or checked local output locations. The two-row PowerShell smoke test was unrelated to the game. | NOT TESTED / measurement outstanding. |
 
-**P0-04 remains open.** The load/save/reload test and backup integrity check passed. The roadmap still requires a reproducible vanilla performance baseline. Only the performance capture is outstanding, so the owner does not need to repeat the save/reload test. Phase 0 and P1 remain gated.
+The save checks passed in the owner run. The separate authorized measurement below closes the remaining performance requirement.
+
+## Authorized performance capture — 2026-12-06
+
+The owner authorized one agent-operated launch, control and shutdown for this isolated P0-04 test. The official 0.10.0_2 vanilla executable was launched with the existing isolated P0-04 working profile and checked to have no loader proxy. The saved world `VoidRelayP002`, Infinite mode, normal difficulty, day 1, Main slot, loaded successfully. The view stayed stationary at the outdoor saved position beside a wooden post, looking across the dark path. No inputs were sent during sampling. The 1920 × 1080 borderless configuration reported D3D11, 100% render scale, VSync off and no limit in the saved Unreal settings field. The latter does not establish whether other game or driver limits were active.
+
+| Metric | Measurement |
+| --- | --- |
+| Sampling interval | 60 process samples, 60.724 seconds elapsed, around 07:10:14–07:11:15 CET. |
+| Process CPU share, normalized to 16 logical processors | Mean 18.93%, minimum 16.33%, maximum 22.87%. |
+| Process RAM, resident working set | Mean 4,388.04 MiB, minimum 4,366.73 MiB, maximum 4,440.25 MiB. |
+| FPS | 60.0 at each of three screenshot readings near 15, 30 and 45 seconds. The game's displayed FPS and the pre-existing D3D11 overlay agreed. This is a stationary-scene spot baseline. No frame percentile or continuous frame-time figure is available. |
+
+Process data was recorded by the existing [PowerShell sampler](../tools/Measure-VoidRelayBaseline.ps1). The local CSV SHA-256 is `88a839459d2dbf842536aa5417e1c2e49212ff52cf5729a7007c51024ee0daac`. It was parsed with the German decimal locale used by the sampler host. The optional portable [PresentMon v2.6.1](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) ETW probe failed with access denied before game launch. No elevation, permission change, instrumentation install or new project dependency was used. The existing FPS display supplied the planned point measurements.
+
+The pre-existing Autosave menu entry showed unrecognized metadata, a default timestamp and 96 bytes. Its file hash was unchanged from the original disposable backup in the preceding check. The Main entry loaded normally and is the slot qualified by this task. Autosave recovery remains outside this run and will be covered when P6 addresses it. The game was closed using its normal menu after the measurement and the launched PID was verified gone. The backup hashes matched again.
+
+**P0-04 PASS.** The measured vanilla baseline, owner-verified save/reload and checked backup meet the task gate. **P0 PASS.** P0-01 provenance and license review, P0-02 official game identity, P0-03 native artifact and exercised bootstrap lifecycle, and this vanilla baseline satisfy the Foundation gate. No proprietary assets, third-party binaries, save files, or private logs were added to the repository. Verified stable-release progress is 5% and P1-01 is next.

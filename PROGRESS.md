@@ -2,15 +2,15 @@
 
 Updated: 2026-12-06.
 
-- Verified progress toward stable release: **0%**
-- Current phase: P0 — Foundation
-- Current task: P0-04 — Test baseline, **BLOCKED — PERFORMANCE MEASUREMENT OUTSTANDING**
+- Verified progress toward stable release: **5%**
+- Current phase: P1 — Session foundation
+- Current task: P1-01 — Connection flow, version and session identity
 - Confirmed playable build: none
 - Stable release: none
 
 ## Phase acceptance register
 
-All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. Every completion must reference task/test evidence and build commit.
+P0 passed on 2026-12-06. P1–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. Every completion must reference task/test evidence and build commit.
 
 ## Task records
 
@@ -19,7 +19,7 @@ All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. E
 | P0-01 | PASS | [Pinned-source audit, inventories and check results](docs/P0-01-UPSTREAM-AUDIT.md). Multivoid pin `d80b31f5c0e8340ad24500ff5a11896a0bfafa29`. Verified upstream identity and repository integrity, dependency metadata and source restrictions. Direct reuse failed the source comparison. No build, installation or host/client testing was required for the source audit or performed. All six dispositions are approved and unresolved material is excluded. Evidence commit: `bfcc51f61017204a26a72d3561102179b6fa8c4d`. |
 | P0-02 | PASS | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. Official upload 20450350 matches the static inventory byte-for-byte for the launcher, shipping executable and base pak. Owner confirmed clean launch and new-world load. The expanded inventory/save matrix distinguishes owner observations, reproducible static checks and open questions for P2/P6. |
 | P0-03 | PASS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native build and offline harness passed at `55cb2eccd701f1873fdbad9ed88a70a6771addec`. The downloaded artifact checksum and fresh local test copy are verified. Owner confirmed normal gameplay startup. Runtime logs show target initialization, Unreal readiness and process-exit deinitialization. The optional console scan warning is explained below. |
-| P0-04 | BLOCKED | [Vanilla baseline procedure and disposable fixture](docs/P0-04-VANILLA-BASELINE.md). Eight backup and working-copy files matched the isolated vanilla source. CPU/RAM sampler smoke passed offline. The owner confirmed load, save, reload and clean exit. Working-copy file changes corroborate the save. All eight backup hashes still match. No gameplay FPS/CPU/RAM capture was found. |
+| P0-04 | PASS | [Vanilla baseline procedure and disposable fixture](docs/P0-04-VANILLA-BASELINE.md). Eight backup and working-copy files matched the isolated vanilla source. CPU/RAM sampler smoke passed offline. The owner confirmed load, save, reload and clean exit. Working-copy file changes corroborate the save. All eight backup hashes still match. The subsequent authorized run recorded 60 CPU/RAM samples over 60.724 s and three 60.0 FPS readings. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -68,10 +68,13 @@ The owner explicitly accepted P0-02 and approved both P0-03 dispositions on 2026
 
 | ID | Task | Requirement and expected result | Observed evidence and impact | Proposed disposition | Status |
 | --- | --- | --- | --- | --- | --- |
-| P0-04-D01 | P0-04 | ROADMAP.md requires a reproducible vanilla performance baseline alongside the save checks. | Owner reported successful load/save/reload and exit. The working save changed and the verified backup remained intact. Searches of the fixture and relevant local output folders found no session CSV or frame-time trace. The fixture log contains no measurements. FPS, process CPU and RAM are outstanding, so P0 and P1 cannot advance. | Retain the completed save test. Use an existing capture if available, or record only the pending performance measurements using the documented stationary-scene protocol. | BLOCKED / awaiting owner performance evidence |
+| P0-04-D01 | P0-04 | ROADMAP.md requires a reproducible vanilla performance baseline alongside the save checks. | Owner reported successful load/save/reload and exit. The working save changed and the verified backup remained intact. Searches of the fixture and relevant local output folders found no session CSV or frame-time trace. The fixture log contains no measurements. FPS, process CPU and RAM are outstanding, so P0 and P1 cannot advance. | Retain the completed save test. Use an existing capture if available, or record only the pending performance measurements using the documented stationary-scene protocol. | RESOLVED / authorized baseline recorded |
+
+| P0-04-D02 | P0-04 | Capture frame-rate evidence for the vanilla baseline. | Optional PresentMon ETW probe returned access denied before launch. The existing in-game FPS readout and D3D11 overlay both supplied the three planned readings during the same process-sampling interval. | Use the pre-planned spot-measurement route. Continuous frame-time data remains untested. | RESOLVED / three FPS readings recorded |
+| P0-04-D03 | P0-04 | The disposable vanilla save fixture must support the baseline. | The pre-existing 96-byte Autosave entry was labeled unknown in vanilla. Its earlier hash matched the source backup. The Main slot loaded and supported the measurement. | Preserve the Autosave evidence and carry the recovery question into P6. The qualified P0 fixture is the Main slot. | RESOLVED for P0 / Autosave not qualified |
 
 ## README update requests
 
 Only the owner through the planning chat edits README.md. Record proposed changes, verified progress, installation or hosting details, supported versions, limitations and links here for owner publication in English, German and Russian.
 
-The owner-only README currently describes initial project setup and 0% verified progress. The verified percentage is still 0%. No public README update is required for this intermediate audit.
+The owner-only README currently describes initial project setup and 0% verified progress. P0 is accepted and verified progress is now 5%. Owner update requested for the phase and percentage in English, German and Russian. A playable multiplayer build is still unverified.

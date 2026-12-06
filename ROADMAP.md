@@ -5,7 +5,7 @@ Status: approved project direction; implementation pending. All tasks are OPEN u
 ## Milestones and verified progress
 | Phase | Outcome | Weight | Status |
 | --- | --- | ---: | --- |
-| P0 | Verified upstream and target-version foundation | 5% | Open |
+| P0 | Verified upstream and target-version foundation | 5% | Accepted |
 | P1 | Reliable sessions and connection | 10% | Open |
 | P2 | Player state and movement | 12% | Open |
 | P3 | Items, physics and vanilla vehicles | 13% | Open |
@@ -16,7 +16,7 @@ Status: approved project direction; implementation pending. All tasks are OPEN u
 | P8 | Compatibility and communication | 7% | Open |
 | P9 | Release qualification | 5% | Open |
 
-**Verified progress: 0%.** Planning is complete, but no implementation or target-version test is confirmed. Award a phase's weight only when every required task and phase gate has passed. Partial work is described in PROGRESS.md, not presented as tested completion. Weights total 100; dedicated server work is a separate future milestone. Reassess weights only with explicit owner approval.
+**Verified progress: 5%.** P0 is accepted. P1 and later phase gates remain open. Award a phase's weight only when every required task and phase gate has passed. Partial work is described in PROGRESS.md, not presented as tested completion. Weights total 100; dedicated server work is a separate future milestone. Reassess weights only with explicit owner approval.
 
 ## P0 — Foundation (5%)
 Expected outcome: a reproducible, license-compliant development baseline with verified target game integration.
