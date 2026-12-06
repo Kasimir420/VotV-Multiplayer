@@ -104,7 +104,7 @@ public static class VoidRelayLobbyDirectory
         Array.Copy(session, 0, entry, IdSize, IdSize);
         Array.Copy(address, 0, entry, 64, 4);
         BinaryPrimitives.WriteUInt16BigEndian(entry.AsSpan(68, 2), port);
-        if (!ValidEntry(entry)) throw new ArgumentException("The directory currently accepts loopback addresses.");
+        if (!ValidEntry(entry)) throw new ArgumentException("The test directory accepts only private IPv4 or loopback routes.");
         return entry;
     }
 
@@ -113,7 +113,9 @@ public static class VoidRelayLobbyDirectory
 
     private static bool ValidEntry(ReadOnlySpan<byte> entry) =>
         entry.Length == EntrySize && ValidId(entry.Slice(0, IdSize)) && ValidId(entry.Slice(IdSize, IdSize))
-        && entry[64] == 127 && BinaryPrimitives.ReadUInt16BigEndian(entry.Slice(68, 2)) != 0;
+        && (entry[64] == 127 || entry[64] == 10 || (entry[64] == 172 && entry[65] >= 16 && entry[65] <= 31)
+            || (entry[64] == 192 && entry[65] == 168))
+        && BinaryPrimitives.ReadUInt16BigEndian(entry.Slice(68, 2)) != 0;
 
     private static async Task<byte[]> Request(string instance, byte operation, byte[] body, bool expectEntry)
     {

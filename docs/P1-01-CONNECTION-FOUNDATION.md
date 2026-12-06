@@ -1,6 +1,6 @@
 # P1-01 — Connection flow, version and session identity
 
-Status: the native Windows DLL contains the authenticated admission adapter and shared seat logic. A local lobby directory is provided separately. The game controller wiring, remote qualification and production lobby operation remain pending.
+Status: the native Windows DLL contains the authenticated admission adapter and shared seat logic. An opt-in title-menu companion issues test commands to a paired-session controller. The game runtime and two-machine evidence are pending.
 
 ## Pinned upstream behavior
 
@@ -84,7 +84,7 @@ pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Resolve
 pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Remove -Lobby $lobby
 ```
 
-The process serves an in-memory catalog of at most 128 entries, with a 30-second renewable lease. It uses a local named pipe with an explicit same-user allow rule and a deny rule for network logons. Only IPv4 loopback routes can be published. Catalog entries contain lobby ID, session ID, address and port. They carry neither credentials nor certificate pins. The operator distributes the CA and expected endpoint pins through a trusted channel, and removes or rotates compromised pins out of band. The adapter currently performs offline chain verification; automated revocation distribution, certificate enrollment and shared remote discovery are unqualified. [Microsoft named-pipe access guidance](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)
+The process serves an in-memory catalog of at most 128 entries, with a 30-second renewable lease. It uses a local named pipe with an explicit same-user allow rule and a deny rule for network logons. It accepts candidate routes on IPv4 loopback and RFC 1918 private networks. Entries contain lobby ID, session ID, address and port. They carry neither credentials nor certificate pins. The operator distributes the CA and expected endpoint pins through a trusted channel, and removes or rotates compromised pins out of band. The adapter currently performs offline chain verification; automated revocation distribution and shared remote discovery remain unqualified. [Microsoft named-pipe access guidance](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)
 
 ### Licensing and qualification boundary
 
@@ -99,3 +99,13 @@ No external service has been configured or launched. The local process qualifies
 The local directory suite passed registration, lookup, explicit removal, expiry, non-loopback address rejection and cross-process CLI shutdown. It checked that the pipe was unreachable after shutdown. The operator script and its source ship in `lobby-directory/` inside the [test artifact](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47689264300/artifacts/16003578606). The downloaded ZIP matched SHA-256 `5c43460cbc7ff2ea743e204460ada52e6873dd1d909e348af1fc8df727c3bb67` and its extracted DLL passed the native integration test again locally.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.
+
+## Private two-machine owner fixture
+
+[Owner installation and verification instructions](P1-01-OWNER-TEST.md) cover the private IPv4 pairing and four title-menu commands. The separate Lua component uses the existing build-specific native gate and the target's title widget, viewport state, switcher, intro opacity and level name. It publishes only fixed commands in a local mailbox with the current controller nonce. Pairing, sockets, TLS and host admission run in the companion process. No game state is written by the adapter.
+
+The pairing tool creates a distinct certificate/key for each role and a private two-day trust profile. It avoids player certificate-store configuration. The organizer generates both credentials for this disposable pair and must transfer only the intended guest profile privately. Persistent player device keys and scalable enrollment are outside this fixture. Host approval is the explicit issuance of the guest profile. The native policy still caps the total at eight.
+
+The controller binds the configured private IPv4 address only after the Host command. The direct and lobby commands share the pinned TLS channel and the host's admission checks. The host can return its current session and lobby IDs on that channel so a second computer can resolve the selected host's lobby without a public service. The standalone operator catalog remains local; it can record private LAN routes, while arbitrary-host remote directory browsing and public service deployment remain unqualified. The guest remains at the game's title screen after admission. World snapshots and shared world state remain P1-02 work.
+
+Static inspection used the cooked target `ui_menu` exports, the target game-mode import of `AddToViewport`, and the verified UE4SS v4.0.0 Lua interface. Live key dispatch, game/controller handoff on each machine, firewall setup and connections across two real machines still require owner evidence. No game process was started, inspected or manipulated for this fixture.

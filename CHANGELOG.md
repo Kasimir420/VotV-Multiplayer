@@ -21,4 +21,5 @@
 - Added transactional guest seats, bounded reconnect with credential rotation, and direct/selected-lobby loopback coverage for the shared admission flow.
 - Bound reconnect credentials to transport-authenticated peer identities and verified mutual TLS with pinned peers in a Windows loopback fixture.
 - Integrated mutual Schannel TLS with native host admission, direct joins and lobby reconnects. Added a separately operated local lobby directory with bounded, expiring listings.
+- Added an opt-in P1 title-menu companion, automatic disposable certificate pairing, and authenticated direct and selected-host lobby joins for private IPv4 testing.
 - No playable multiplayer release is claimed.
