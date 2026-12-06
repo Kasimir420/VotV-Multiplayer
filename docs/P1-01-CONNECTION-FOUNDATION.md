@@ -1,6 +1,6 @@
 # P1-01 — Connection flow, version and session identity
 
-Status: source review started on 2026-12-06. No VoidRelay session connection or network test has run.
+Status: after P7-01 title-version acceptance on 2026-12-06, implemented the host-side admission policy as an offline Windows library. No VoidRelay session connection or network test has run.
 
 ## Pinned upstream behavior
 
@@ -14,10 +14,16 @@ Reviewed Multivoid `d80b31f5c0e8340ad24500ff5a11896a0bfafa29` from the P0-01 pin
 | Hard cap | `include/coop/player/slot_count.h` sets 16 host-inclusive slots. `coop/net/session_status.cpp` separates pending sockets from seated peers and applies capacity before promotion. `include/coop/net/protocol.h` sizes acknowledgement fields from that slot count. | Enforce eight total, including the host, at every admission path. Review peer-indexed fields, bounds and protocol identity together. Validate the seventh guest and the refusal of an eighth guest without relying on UI configuration alone. |
 | Service boundary | `include/coop/net/protocol.h` defaults to Multivoid-operated master endpoints. The P0 audit reserved external services for a separate integration decision. | Preserve the lobby flow as a candidate. Keep external endpoints out of early test defaults and use local/explicit test endpoints when available. External service use remains pending its own approval and compatibility evidence. No upstream services were contacted. |
 
+## Implemented admission policy
+
+The policy uses VoidRelay protocol 1 and the exact advertised target identifier `0.10.0_2`. It obtains a fresh 256-bit session identifier from the Windows system RNG and fails closed if randomness fails. The ID binds a request to the current session. It is not a reconnect credential or proof of a remote game executable's contents. The native bootstrap separately verifies the local game's files. The policy checks protocol, advertised build, current session, host approval and capacity before any future seat mutation. A configured limit is between one and eight, inclusive of the host.
+
+The reference transport promotes a pending peer in `session_status.cpp` before the separate game-build handshake in `player_handshake_version.cpp`. P1-01 must call the VoidRelay policy before promotion. Its state transition will also keep the current seat and connection intact if sending a reconnect acceptance fails. The policy and its offline harness are separate from UE4SS and are not linked to any external service.
+
 ## Next implementation and evidence
 
-1. Trace the specific transport, protocol and slot-admission files with their P0-01 provenance and dependency notices before any import. Use the version and session contract before activating gameplay or join snapshots.
-2. Run offline or controlled loopback cases for a compatible client, incorrect target or protocol, incorrect session identity, a configured smaller capacity, seven admitted clients plus host and refusal of the next client. Verify that failed admissions do not allocate a seat. Treat this as session-policy evidence.
+1. Implement the seat state transitions, reconnect credential and common transport integration after provenance review. Apply the same gate to direct and lobby joins before changing the seat table. Treat transmission failures as failed admission.
+2. Run controlled loopback cases for compatibility, host decisions, host-inclusive capacity, failed admission rollback and stale or valid reconnect attempts. The standalone `session_admission_offline` fixture exercises input decisions only.
 3. Produce an isolated test artifact and provide owner-operated host/client steps to confirm the visible connection and refusal paths. A P1 launch or game operation requires new explicit approval. P1-02 owns world snapshot and stale world-state handling. The full P1 gate also requires actual repeatable two-player join/leave/rejoin.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.

@@ -17,4 +17,5 @@
 - Restricted the version line to the title panel and added verification that both installed components match the downloaded package.
 - Placed the version suffix beside the original game version with the same runtime typography and color, gated on completion of the title intro.
 - Verified the early P7-01 title-version scope in the isolated 0.10.0_2 test installation, including two viewport sizes and the complete title-to-world-to-title flow.
+- Resumed P1-01 with VoidRelay protocol identification, session identity and host-side admission checks.
 - No playable multiplayer release is claimed.
