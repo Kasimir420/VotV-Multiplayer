@@ -24,3 +24,13 @@ On 2026-12-06, all four checks passed on Windows 11 Pro x64 from the P0-02 accep
 - `vswhere` identifies Visual Studio Community but no installed x64 VC tools. The expected `vcvars64.bat` is absent, and no C++ compiler was found on PATH. The repository has GitHub Actions enabled. A clean hosted native build is a proposed route, not a build result.
 
 The offline identity check is the first P0-03 deliverable. Runtime rejection, native build, logs, install/removal and loader startup/shutdown are pending. Once there is a tested build artifact, the owner runs the documented game checks. No bootstrap test build has been published.
+
+## ABI source audit and implementation boundary
+
+The owner approved this path on 2026-12-06. The full official SDK source build depends on the inaccessible `RE-UE4SS/UEPseudo` submodule. The reviewed public source and official release binary are sufficient to evaluate the compiled loader boundary for this bootstrap. No Multivoid implementation is imported.
+
+- [CppMod.cpp at the v4.0.0 commit](https://github.com/UE4SS-RE/RE-UE4SS/blob/30afe5fff94a94c2313e220b2002059a080da9a0/UE4SS/src/Mod/CppMod.cpp) resolves two C exports and considers a null start result a refusal. Explicit uninstall calls the mod export. It does not delete the returned object directly.
+- [CppUserModBase.hpp](https://github.com/UE4SS-RE/RE-UE4SS/blob/30afe5fff94a94c2313e220b2002059a080da9a0/UE4SS/include/Mod/CppUserModBase.hpp) declares 15 legacy void virtuals and a virtual destructor. The bootstrap callback table targets only this Windows-x64 layout. The Unreal-ready callback is slot 2, after the destructor and update. Other slots remain inert.
+- The additional nonvirtual dispatcher in [CppUserModBase.cpp](https://github.com/UE4SS-RE/RE-UE4SS/blob/30afe5fff94a94c2313e220b2002059a080da9a0/UE4SS/src/Mod/CppUserModBase.cpp) uses the object address as a map key. The audited loader call sites do not access the returned object's fields on this path. VoidRelay registers no dispatcher callbacks, GUI tabs, hooks or inputs. This is a source review for a minimal object, with loader integration still requiring the owner test.
+- The bootstrap checks the exact shipping UE4SS.dll binary before returning that object. The loader package is supplied separately from its official archive. The artifact includes only original VoidRelay binaries, instructions and minimal settings.
+- Loader shutdown is a separate check. An explicit `uninstall_mod` call is logged separately from process exit. The shim uses a minimal detach marker on normal process teardown, without assuming that UE4SS invokes its explicit uninstall path on game exit.

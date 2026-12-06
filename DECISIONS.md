@@ -33,4 +33,10 @@ Planning completed 2026-12-05. These requirements are binding until explicitly a
 - Public descriptions must not claim unverified features or publish sensitive internal data.
 
 ## Amendments
-None. Record date, affected decision, previous and new requirement, justification and explicit owner approval for every amendment.
+
+### 2026-12-06 — P0-02 acceptance and P0-03 qualification
+
+The owner accepted P0-02 and approved evaluation of UE4SS v4.0.0 in a separate test installation with only necessary loader files. Exclude all optional cheat, console and debug mods. Verify the ABI before reusing any Multivoid component. Build Windows x64 on GitHub Actions. The owner alone executes game tests, including launch, shutdown and controls.
+
+P0-03 acceptance requires a successful native Windows-x64 build, a testable artifact with SHA-256, exact 0.10.0_2 identification, clear rejection of incompatible versions, functioning initialization and deinitialization, diagnostic logs, installation and removal instructions, vanilla gameplay preservation, and protection of existing installs and saves. No gameplay cheats may ship.
+Record date, affected decision, previous and new requirement, justification and explicit owner approval for every amendment.
