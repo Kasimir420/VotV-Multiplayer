@@ -1,0 +1,99 @@
+local menuClass = "/Game/umg/interfaces/ui_menu.ui_menu_C"
+local labelName = "VoidRelayBuildVersion"
+local labelText = "@VOIDRELAY_MENU_LABEL@"
+local hitTestInvisible = 3
+
+local function log(message)
+    print("[VoidRelayMenu] " .. message .. "\n")
+end
+
+-- Only the native bootstrap can authorize this exact packaged build.
+local source = debug.getinfo(1, "S").source
+local scripts = source:match("^@(.*[/\\])")
+if not scripts then
+    log("disabled: could not locate the installed script")
+    return
+end
+local entry = "@VOIDRELAY_MENU_ENTRY@"
+local verify = package.loadlib(scripts .. "../../VoidRelay/dlls/main.dll", entry)
+if not verify then
+    -- Lua's Windows loader accepts ANSI paths. Try a path relative to the
+    -- shipping executable directory if the absolute installation path failed.
+    verify = package.loadlib("ue4ss/Mods/VoidRelay/dlls/main.dll", entry)
+end
+if not verify or verify(true) ~= true then
+    log("disabled: matching native bootstrap has not accepted this process")
+    return
+end
+
+local function attach(menu)
+    if not menu:IsValid() or menu:GetFName():ToString():sub(1, 9) == "Default__" or not verify(true) then
+        return true
+    end
+
+    local canvas = menu.CanvasPanel_0
+    if not canvas or not canvas:IsValid() then
+        return false
+    end
+    local gameplay = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    local levelName = gameplay:GetCurrentLevelName(menu, true)
+    if type(levelName) ~= "string" then
+        levelName = levelName:ToString()
+    end
+    if levelName:lower() ~= "menu" then
+        return levelName ~= ""
+    end
+
+    for index = 0, canvas:GetChildrenCount() - 1 do
+        local child = canvas:GetChildAt(index)
+        if child:IsValid() and child:GetFName():ToString() == labelName then
+            return true
+        end
+    end
+
+    local textClass = StaticFindObject("/Script/UMG.TextBlock")
+    local label = StaticConstructObject(textClass, canvas, FName(labelName))
+    assert(label:IsValid(), "could not construct title label")
+    label:SetText(FText(labelText))
+    label:SetVisibility(hitTestInvisible)
+    label:SetShadowOffset({ X = 1, Y = 1 })
+
+    local slot = canvas:AddChildToCanvas(label)
+    assert(slot:IsValid(), "could not attach title label")
+    local ok, err = pcall(function()
+        slot:SetPosition({ X = 20, Y = 20 })
+        slot:SetAutoSize(true)
+        slot:SetZOrder(20)
+    end)
+    if not ok then
+        label:RemoveFromParent()
+        error(err)
+    end
+    log("attached " .. labelText)
+    return true
+end
+
+local function attachWhenReady(menu, attempts)
+    local ok, done = pcall(attach, menu)
+    if not ok then
+        log("error: " .. tostring(done))
+    elseif not done and attempts > 0 then
+        ExecuteInGameThreadWithDelay(100, function()
+            attachWhenReady(menu, attempts - 1)
+        end)
+    elseif not done then
+        log("skipped: menu canvas or level did not become ready")
+    end
+end
+
+NotifyOnNewObject(menuClass, function(menu)
+    ExecuteInGameThread(function()
+        attachWhenReady(menu, 10)
+    end)
+end)
+
+ExecuteInGameThread(function()
+    for _, menu in ipairs(FindAllOf("ui_menu_C") or {}) do
+        attachWhenReady(menu, 10)
+    end
+end)

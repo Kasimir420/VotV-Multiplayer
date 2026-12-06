@@ -13,4 +13,5 @@
 - Prepared the P0-04 vanilla measurement procedure and verified a local backup and working copy of the isolated test world.
 - Recorded the passing owner-operated P0-04 save/reload result and verified backup integrity. Completed the authorized vanilla FPS/CPU/RAM baseline and accepted P0-04 and Phase 0.
 - Started P1-01 with the pinned upstream connection and host admission review.
+- Added build-derived SemVer and a title-menu version line to the owner-approved early P7-01 scope. Visual qualification is pending.
 - No playable multiplayer release is claimed.

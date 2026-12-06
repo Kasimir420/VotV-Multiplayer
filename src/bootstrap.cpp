@@ -1,4 +1,5 @@
 #include "fingerprint.h"
+#include "build_version.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -100,7 +101,8 @@ extern "C" __declspec(dllexport) void* start_mod() noexcept {
             return nullptr;
         }
 
-        Log("start_request build=" VOIDRELAY_BUILD_ID " target=0.10.0_2");
+        Log("start_request build=" VOIDRELAY_BUILD_ID " version=" VOIDRELAY_BUILD_VERSION
+            " status=\"" VOIDRELAY_BUILD_STATUS "\" target=0.10.0_2");
         const auto exe = ModulePath(nullptr);
         if (exe.empty() || _wcsicmp(exe.filename().c_str(), L"VotV-Win64-Shipping.exe") != 0) {
             Log("rejected reason=unsupported_executable expected=VotV-Win64-Shipping.exe");
@@ -142,6 +144,12 @@ extern "C" __declspec(dllexport) void uninstall_mod(void* instance) noexcept {
     if (instance == &mod && InterlockedExchange(&active, 0) == 1) {
         Log("deinitialized reason=loader_uninstall");
     }
+}
+
+// Lua calls this version-specific entry point with one true argument. Returning
+// one value forwards that argument. Returning zero provides no result.
+extern "C" __declspec(dllexport) int VOIDRELAY_MENU_ENTRY(void*) noexcept {
+    return InterlockedCompareExchange(&active, 1, 1) == 1;
 }
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {

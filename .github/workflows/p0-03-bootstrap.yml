@@ -5,10 +5,13 @@ on:
     paths:
       - '.github/workflows/p0-03-bootstrap.yml'
       - 'CMakeLists.txt'
+      - 'VERSION'
+      - 'cmake/**'
       - 'src/**'
       - 'tests/**'
       - 'tools/Test-VoidRelayGameBuild.ps1'
       - 'docs/P0-03-OWNER-TEST.md'
+      - 'docs/P7-01-TITLE-VERSION.md'
   workflow_dispatch:
 
 permissions:
@@ -33,16 +36,19 @@ jobs:
         run: |
           $stage = Join-Path $env:RUNNER_TEMP 'VoidRelay-P0-03'
           $mod = Join-Path $stage 'ue4ss/Mods/VoidRelay'
-          New-Item -ItemType Directory -Path "$mod/dlls", 'artifacts' | Out-Null
+          $menu = Join-Path $stage 'ue4ss/Mods/VoidRelayMenu'
+          New-Item -ItemType Directory -Path "$mod/dlls", "$menu/scripts", 'artifacts' | Out-Null
           Copy-Item build/Release/main.dll "$mod/dlls/main.dll"
-          New-Item -ItemType File -Path "$mod/enabled.txt" | Out-Null
-          Copy-Item LICENSE, tools/Test-VoidRelayGameBuild.ps1, docs/P0-03-OWNER-TEST.md $stage
-          $sha = $env:GITHUB_SHA.Substring(0,12)
-          $name = "VoidRelay-P0-03-windows-x64-$sha.zip"
+          Copy-Item build/generated/VoidRelayMenu/scripts/main.lua "$menu/scripts/main.lua"
+          New-Item -ItemType File -Path "$mod/enabled.txt", "$menu/enabled.txt" | Out-Null
+          Copy-Item LICENSE, tools/Test-VoidRelayGameBuild.ps1, docs/P0-03-OWNER-TEST.md, docs/P7-01-TITLE-VERSION.md, build/generated/version.txt $stage
+          $version = (Get-Content -LiteralPath build/generated/version.txt -Raw).Trim()
+          $name = "VoidRelay-$version-windows-x64.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/$name"
           $hash = (Get-FileHash -LiteralPath "artifacts/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -LiteralPath "artifacts/$name.sha256" -Encoding ascii
           "Source: $env:GITHUB_SHA" | Add-Content $env:GITHUB_STEP_SUMMARY
+          "Version: $version" | Add-Content $env:GITHUB_STEP_SUMMARY
           "SHA-256: $hash" | Add-Content $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

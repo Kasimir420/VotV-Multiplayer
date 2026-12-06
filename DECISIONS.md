@@ -39,4 +39,7 @@ Planning completed 2026-12-05. These requirements are binding until explicitly a
 The owner accepted P0-02 and approved evaluation of UE4SS v4.0.0 in a separate test installation with only necessary loader files. Exclude all optional cheat, console and debug mods. Verify the ABI before reusing any Multivoid component. Build Windows x64 on GitHub Actions. The owner alone executes game tests, including launch, shutdown and controls.
 
 P0-03 acceptance requires a successful native Windows-x64 build, a testable artifact with SHA-256, exact 0.10.0_2 identification, clear rejection of incompatible versions, functioning initialization and deinitialization, diagnostic logs, installation and removal instructions, vanilla gameplay preservation, and protection of existing installs and saves. No gameplay cheats may ship.
-Record date, affected decision, previous and new requirement, justification and explicit owner approval for every amendment.
+
+### 2026-12-06 — Main-menu version display ahead of P7
+
+The owner explicitly approved pulling forward the version display from P7-01 during P1-01. Add one persistent, non-interactive line in the upper left of the original title menu. Derive the number and status from the built VoidRelay version. Use SemVer with `dev`, `alpha`, `beta` and `rc` prereleases and an unqualified stable version. The rest of P7-01 retains its scheduled position. The exception carries no game launch authority.

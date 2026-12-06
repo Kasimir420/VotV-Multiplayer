@@ -5,6 +5,7 @@ Updated: 2026-12-06.
 - Verified progress toward stable release: **5%**
 - Current phase: P1 — Session foundation
 - Current task: P1-01 — Connection flow, version and session identity
+- Owner-approved early P7-01 slice: title-menu version display.
 - Confirmed playable build: none
 - Stable release: none
 
@@ -21,6 +22,7 @@ P0 passed on 2026-12-06. P1–P9 are OPEN. Use ROADMAP.md weights. Only accepted
 | P0-03 | PASS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native build and offline harness passed at `55cb2eccd701f1873fdbad9ed88a70a6771addec`. The downloaded artifact checksum and fresh local test copy are verified. Owner confirmed normal gameplay startup. Runtime logs show target initialization, Unreal readiness and process-exit deinitialization. The optional console scan warning is explained below. |
 | P0-04 | PASS | [Vanilla baseline procedure and disposable fixture](docs/P0-04-VANILLA-BASELINE.md). Eight backup and working-copy files matched the isolated vanilla source. CPU/RAM sampler smoke passed offline. The owner confirmed load, save, reload and clean exit. Working-copy file changes corroborate the save. All eight backup hashes still match. The subsequent authorized run recorded 60 CPU/RAM samples over 60.724 s and three 60.0 FPS readings. |
 | P1-01 | IN PROGRESS | [Pinned-source connection and admission review](docs/P1-01-CONNECTION-FOUNDATION.md). Traced direct/lobby entry points, the version gate, pending admission and host-inclusive capacity. No P1 gameplay or networking tests were run. |
+| P7-01 version display | AWAITING OWNER GAME TEST | [Implementation, build metadata and owner checks](docs/P7-01-TITLE-VERSION.md). The target `ui_menu` export confirms the root canvas and menu-map guard. CMake offline tests passed for all five stages, revision metadata and invalid versions. A Lua 5.4 fixture passed native rejection, title attachment, pause exclusion, deduplication and delayed attachment after menu recreation. The fixture mocks UE4SS and Unreal. Native Windows and archive evidence is recorded separately from these results. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -29,6 +31,9 @@ Audit publication evidence: on Windows 11 Pro x64, `git diff --cached --check` p
 ## Deviations (mandatory immediate alarm)
 
 Preserve existing entries. Report new deviations immediately in the active session and pause the affected work pending owner disposition.
+
+- P7-01-D01 (2026-12-06): the title-menu version display was originally scheduled with P7-01. The owner explicitly approved implementing this slice during P1-01. The remaining P7-01 scope and its acceptance remain in P7. Status: RESOLVED / owner approved.
+- P7-01-D02 (2026-12-06): visual and navigation evidence is pending. The offline fixture cannot establish rendered placement, overlap, or navigation in the target executable. The owner test verifies the exact line on the title and settings screens, exclusion from the pause menu and gameplay, and single attachment on return to title. Status: BLOCKED for visual acceptance / awaiting owner-run evidence.
 
 Recorded on 2026-12-05 CET during P0-01. In each row, the cited paths refer to the audit pin unless noted. The owner explicitly approved all six dispositions on 2026-12-05 after planning review. The approved requirements are unchanged.
 
