@@ -6,14 +6,19 @@
 
 namespace voidrelay::session {
 
-std::optional<AdmissionPolicy> AdmissionPolicy::Create(unsigned playerLimit) noexcept {
-    if (playerLimit == 0 || playerLimit > maximumPlayers) return std::nullopt;
-
+std::optional<SessionId> GenerateIdentity() noexcept {
     SessionId session{};
     const auto status = BCryptGenRandom(nullptr, session.data(),
         static_cast<ULONG>(session.size()), BCRYPT_USE_SYSTEM_PREFERRED_RNG);
     if (status < 0 || session == SessionId{}) return std::nullopt;
-    return AdmissionPolicy(session, playerLimit);
+    return session;
+}
+
+std::optional<AdmissionPolicy> AdmissionPolicy::Create(unsigned playerLimit) noexcept {
+    if (playerLimit == 0 || playerLimit > maximumPlayers) return std::nullopt;
+    const auto session = GenerateIdentity();
+    if (!session) return std::nullopt;
+    return AdmissionPolicy(*session, playerLimit);
 }
 
 Refusal AdmissionPolicy::Check(const JoinRequest& request, bool hostApproved,

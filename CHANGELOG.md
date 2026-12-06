@@ -18,4 +18,5 @@
 - Placed the version suffix beside the original game version with the same runtime typography and color, gated on completion of the title intro.
 - Verified the early P7-01 title-version scope in the isolated 0.10.0_2 test installation, including two viewport sizes and the complete title-to-world-to-title flow.
 - Resumed P1-01 with VoidRelay protocol identification, session identity and host-side admission checks.
+- Added transactional guest seats, bounded reconnect with credential rotation, and direct/selected-lobby loopback coverage for the shared admission flow.
 - No playable multiplayer release is claimed.

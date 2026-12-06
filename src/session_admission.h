@@ -12,6 +12,7 @@ inline constexpr std::string_view targetGame = "0.10.0_2";
 inline constexpr unsigned maximumPlayers = 8;
 
 using SessionId = std::array<std::uint8_t, 32>;
+[[nodiscard]] std::optional<SessionId> GenerateIdentity() noexcept;
 
 struct JoinRequest {
     std::uint32_t protocol;
@@ -26,6 +27,11 @@ enum class Refusal : std::uint8_t {
     WrongSession = 3,
     HostRefused = 4,
     Full = 5,
+    InvalidReconnect = 6,
+    ChannelInUse = 7,
+    DeliveryFailed = 8,
+    HostUnavailable = 9,
+    WrongLobby = 10,
 };
 
 // Each transport supplies the same host state. The local host occupies one slot.

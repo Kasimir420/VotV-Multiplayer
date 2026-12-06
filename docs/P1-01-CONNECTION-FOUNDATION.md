@@ -1,6 +1,6 @@
 # P1-01 — Connection flow, version and session identity
 
-Status: after P7-01 title-version acceptance on 2026-12-06, implemented the host-side admission policy as an offline Windows library. No VoidRelay session connection or network test has run.
+Status: shared host admission, slot transitions and a versioned frame codec are implemented as a Windows library. The loopback harness is separate from the shipped mod. Production Mod transport and discovery are pending.
 
 ## Pinned upstream behavior
 
@@ -20,10 +20,14 @@ The policy uses VoidRelay protocol 1 and the exact advertised target identifier 
 
 The reference transport promotes a pending peer in `session_status.cpp` before the separate game-build handshake in `player_handshake_version.cpp`. P1-01 must call the VoidRelay policy before promotion. Its state transition will also keep the current seat and connection intact if sending a reconnect acceptance fails. The policy and its offline harness are separate from UE4SS and are not linked to any external service.
 
-## Next implementation and evidence
+## Seat transactions and loopback
 
-1. Implement the seat state transitions, reconnect credential and common transport integration after provenance review. Apply the same gate to direct and lobby joins before changing the seat table. Treat transmission failures as failed admission.
-2. Run controlled loopback cases for compatibility, host decisions, host-inclusive capacity, failed admission rollback and stale or valid reconnect attempts. The standalone `session_admission_offline` fixture exercises input decisions only.
-3. Produce an isolated test artifact and provide owner-operated host/client steps to confirm the visible connection and refusal paths. A P1 launch or game operation requires new explicit approval. P1-02 owns world snapshot and stale world-state handling. The full P1 gate also requires actual repeatable two-player join/leave/rejoin.
+The host event loop owns one table of seven guest slots. Both routes carry the session ID and go through the same checks. A selected-lobby join also carries the host-issued lobby ID. A new or resumed seat is committed only after the client acknowledges the offer. An unacknowledged offer leaves a previously admitted channel in place. Successful reconnect replaces the channel and rotates the 256-bit credential. An explicit leave frees the slot immediately. An interrupted, previously admitted connection retains a 30-second reconnect window, then releases the slot. The channel handle is assigned by the transport, while persistent player identities remain in P2.
+
+The loopback fixture binds solely to IPv4 `127.0.0.1` on an ephemeral port. It exchanges versioned binary frames, checks both routes against the same table and exercises refusal and acknowledgment across real sockets. Credentials in that fixture exist only inside the local test. A production transport must encrypt the exchange, authenticate the intended host, assign unique channel handles and separate the client's offered seat from a confirmed admission. The fixture's selected lobby is a local listing and does not provide production discovery.
+
+## Production and game gates
+
+The pinned GNS headers distinguish strong IP authentication from unauthenticated connection modes. Upstream additionally uses its own peer identity layer and external master/rendezvous integration. No third-party implementation or service has been imported into VoidRelay. Before enabling production paths, qualify the exact transport build and identity flow, record distribution notices, and select an approved discovery source. Keep authentication, host approval and the hard cap independent of the chosen route. After integration, provide the owner an isolated test artifact and procedure for host/client acceptance. A P1 launch or game operation requires explicit approval. The full phase requires a repeatable, real two-player join/leave/rejoin session.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.
