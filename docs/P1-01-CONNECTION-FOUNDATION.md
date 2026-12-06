@@ -58,6 +58,8 @@ Run `pwsh -NoLogo -NoProfile -File tests/Test-AuthenticatedLoopback.ps1`. The te
 
 The local run passed: the intended pair exchanged the probe; the wrong host and wrong client signed by the same test CA, an untrusted chain even with a matching leaf pin, a missing client certificate, the wrong host name and the wrong application protocol all stopped before application exchange. Schannel initially rejected generated ephemeral keys. The fixture was corrected to use disposable key containers without persisting keys or changing certificate policy.
 
+[Windows CI run 47687314130](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47687314130) verified commit `77723697865c7d0ce0209009f106fecdbd086bd4`. All five native CTest cases passed, including the strengthened peer-identity admission decision and the direct/selected-lobby loopback regression. The dedicated TLS step repeated the positive and six negative cases on Windows Server 2022 and passed.
+
 This demonstrates one authenticated encrypted channel on the tested Windows TLS stack. It does not qualify GNS, the game's production transport adapter, or a lobby directory. The native seat harness separately verifies that an empty authenticated identity, a duplicate fresh join for the same identity and a reconnect token presented by another identity are refused. P1-01-D01 stays open.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.
