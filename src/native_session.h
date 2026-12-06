@@ -29,6 +29,10 @@ VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_accept(voidrelay::session:
 VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_connect(SOCKET socket, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
     const voidrelay::session::SessionId* expectedHost, const wchar_t* name,
     const voidrelay::session::wire::JoinFrame* join, voidrelay::session::wire::OfferFrame* response) noexcept;
+VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_connect_route(SOCKET socket, PCCERT_CONTEXT local,
+    PCCERT_CONTEXT root, const voidrelay::session::SessionId* expectedHost, const wchar_t* name,
+    int lobby, const voidrelay::session::SessionId* reconnect,
+    voidrelay::session::wire::OfferFrame* response) noexcept;
 }
 
 #undef VOIDRELAY_P1_API

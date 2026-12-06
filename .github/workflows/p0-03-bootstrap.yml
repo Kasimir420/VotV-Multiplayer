@@ -12,6 +12,10 @@ on:
       - 'tools/Test-VoidRelayGameBuild.ps1'
       - 'tools/Start-VoidRelayLobbyDirectory.ps1'
       - 'tools/VoidRelayLobbyDirectory.cs'
+      - 'tools/Start-VoidRelayP1Controller.ps1'
+      - 'tools/VoidRelaySessionController.cs'
+      - 'tools/VoidRelayPairing.cs'
+      - 'docs/P1-01-OWNER-TEST.md'
       - 'docs/P0-03-OWNER-TEST.md'
       - 'docs/P7-01-TITLE-VERSION.md'
   workflow_dispatch:
@@ -40,20 +44,30 @@ jobs:
         shell: pwsh
         timeout-minutes: 2
         run: ./tests/Test-LobbyDirectory.ps1
+      - name: Verify the paired P1 controller
+        shell: pwsh
+        timeout-minutes: 2
+        run: ./tests/Test-SessionController.ps1 -NativeDll build/Release/main.dll
       - name: Package bootstrap and SHA-256
         shell: pwsh
         run: |
           $stage = Join-Path $env:RUNNER_TEMP 'VoidRelay-P0-03'
           $mod = Join-Path $stage 'ue4ss/Mods/VoidRelay'
           $menu = Join-Path $stage 'ue4ss/Mods/VoidRelayMenu'
-          New-Item -ItemType Directory -Path "$mod/dlls", "$menu/scripts", 'artifacts' | Out-Null
+          $sessionMenu = Join-Path $stage 'ue4ss/Mods/VoidRelaySession'
+          New-Item -ItemType Directory -Path "$mod/dlls", "$menu/scripts", "$sessionMenu/scripts", 'artifacts' | Out-Null
           Copy-Item build/Release/main.dll "$mod/dlls/main.dll"
           Copy-Item build/generated/VoidRelayMenu/scripts/main.lua "$menu/scripts/main.lua"
-          New-Item -ItemType File -Path "$mod/enabled.txt", "$menu/enabled.txt" | Out-Null
+          Copy-Item build/generated/VoidRelaySession/scripts/main.lua "$sessionMenu/scripts/main.lua"
+          New-Item -ItemType File -Path "$mod/enabled.txt", "$menu/enabled.txt", "$sessionMenu/enabled.txt" | Out-Null
           Copy-Item LICENSE, tools/Test-VoidRelayGameBuild.ps1, docs/P0-03-OWNER-TEST.md, docs/P7-01-TITLE-VERSION.md, build/generated/version.txt $stage
           $directory = Join-Path $stage 'lobby-directory'
           New-Item -ItemType Directory -Path $directory | Out-Null
           Copy-Item tools/Start-VoidRelayLobbyDirectory.ps1, tools/VoidRelayLobbyDirectory.cs $directory
+          $controller = Join-Path $stage 'p1-controller'
+          New-Item -ItemType Directory -Path $controller | Out-Null
+          Copy-Item tools/Start-VoidRelayP1Controller.ps1, tools/VoidRelaySessionController.cs, tools/VoidRelayPairing.cs $controller
+          Copy-Item docs/P1-01-OWNER-TEST.md $stage
           $version = (Get-Content -LiteralPath build/generated/version.txt -Raw).Trim()
           $name = "VoidRelay-$version-windows-x64.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/$name"

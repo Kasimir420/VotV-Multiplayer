@@ -12,6 +12,7 @@ include(cmake/BuildVersion.cmake)
 voidrelay_build_version("${project_version}" "${VOIDRELAY_BUILD_ID}")
 configure_file(cmake/build_version.h.in generated/build_version.h @ONLY)
 configure_file(src/menu/main.lua.in generated/VoidRelayMenu/scripts/main.lua @ONLY)
+configure_file(src/session-menu/main.lua.in generated/VoidRelaySession/scripts/main.lua @ONLY)
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/version.txt" "${VOIDRELAY_BUILD_VERSION}\n")
 
 add_library(main SHARED src/bootstrap.cpp src/fingerprint.cpp src/native_tls.cpp src/native_session.cpp)

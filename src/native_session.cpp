@@ -1,10 +1,38 @@
 #include "native_session.h"
 
+#include <algorithm>
 #include <memory>
 
 namespace {
 using namespace voidrelay::session;
 constexpr std::array<std::uint8_t, 1> committed{1};
+constexpr std::array<std::uint8_t, 4> directoryQuery{'V', 'R', 'Q', '1'};
+
+bool JoinFrameOnWire(NativeTls& tls, const wire::JoinFrame& frame, wire::OfferFrame& response) {
+    wire::OfferFrame received{};
+    if (!tls.Write(frame) || !tls.Read(received)) return false;
+    const auto offer = wire::DecodeOffer(received);
+    if (!offer) return false;
+    if (offer->refusal != Refusal::None) {
+        response = received;
+        return false;
+    }
+    std::array<std::uint8_t, 1> confirmation{};
+    if (!tls.Write(offer->reconnect) || !tls.Read(confirmation) || confirmation != committed) return false;
+    response = received;
+    return true;
+}
+
+bool ReadJoin(NativeTls& tls, const HostSession& host, wire::JoinFrame& frame) {
+    std::array<std::uint8_t, 4> prefix{};
+    if (!tls.Read(prefix)) return false;
+    if (prefix == directoryQuery) {
+        // This lookup is available only inside the same pinned TLS channel as Join.
+        return tls.Write(host.Id()) && tls.Write(host.LobbyId()) && tls.Read(frame);
+    }
+    std::ranges::copy(prefix, frame.begin());
+    return tls.Read(std::span(frame).subspan(prefix.size()));
+}
 }
 
 // The network adapter is opt-in. The bootstrap never creates a socket.
@@ -49,7 +77,7 @@ extern "C" __declspec(dllexport) NativeTls* vr_p1_accept(HostSession* host, SOCK
         auto tls = std::make_unique<NativeTls>(socket);
         if (!tls->Authenticate(true, local, root, *expectedClient, nullptr)) return nullptr;
         wire::JoinFrame frame{};
-        if (!tls->Read(frame)) return nullptr;
+        if (!ReadJoin(*tls, *host, frame)) return nullptr;
         const auto join = wire::DecodeJoin(frame);
         if (!join) return nullptr;
         const auto result = host->Join(join->request, {channel, tls->Peer()}, approved != 0,
@@ -79,19 +107,29 @@ extern "C" __declspec(dllexport) NativeTls* vr_p1_connect(SOCKET socket, PCCERT_
         response->fill(0);
         if (!wire::DecodeJoin(*join)) return nullptr;
         auto tls = std::make_unique<NativeTls>(socket);
-        wire::OfferFrame received{};
         if (!tls->Authenticate(false, local, root, *expectedHost, name)
-            || !tls->Write(*join) || !tls->Read(received)) return nullptr;
-        const auto offer = wire::DecodeOffer(received);
-        if (!offer) return nullptr;
-        if (offer->refusal != Refusal::None) {
-            *response = received;
-            return nullptr;
-        }
-        std::array<std::uint8_t, 1> confirmation{};
-        if (!tls->Write(offer->reconnect) || !tls->Read(confirmation)
-            || confirmation != committed) return nullptr;
-        *response = received;
+            || !JoinFrameOnWire(*tls, *join, *response)) return nullptr;
+        return tls.release();
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+extern "C" __declspec(dllexport) NativeTls* vr_p1_connect_route(SOCKET socket, PCCERT_CONTEXT local,
+    PCCERT_CONTEXT root, const SessionId* expectedHost, const wchar_t* name, int lobby,
+    const SessionId* reconnect, wire::OfferFrame* response) noexcept {
+    try {
+        if (!expectedHost || !reconnect || !response) return nullptr;
+        response->fill(0);
+        auto tls = std::make_unique<NativeTls>(socket);
+        SessionId session{};
+        SessionId selectedLobby{};
+        if (!tls->Authenticate(false, local, root, *expectedHost, name) || !tls->Write(directoryQuery)
+            || !tls->Read(session) || !tls->Read(selectedLobby)
+            || session == SessionId{} || selectedLobby == SessionId{}) return nullptr;
+        const auto frame = wire::EncodeJoin({{protocolVersion, targetGame, session},
+            lobby ? selectedLobby : SessionId{}, *reconnect});
+        if (!frame || !JoinFrameOnWire(*tls, *frame, *response)) return nullptr;
         return tls.release();
     } catch (...) {
         return nullptr;

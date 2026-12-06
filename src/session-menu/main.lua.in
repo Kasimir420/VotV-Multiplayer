@@ -1,0 +1,60 @@
+local menuClass = "/Game/umg/interfaces/ui_menu.ui_menu_C"
+local scripts = debug.getinfo(1, "S").source:match("^@(.*[/\\])")
+if not scripts then return end
+
+local verify = package.loadlib(scripts .. "../../VoidRelay/dlls/main.dll", "@VOIDRELAY_MENU_ENTRY@")
+if not verify or verify(true) ~= true then return end
+
+local mailbox = scripts .. "../runtime/"
+local modifiers = { ModifierKey.CONTROL, ModifierKey.SHIFT }
+
+local function titleReady()
+    local gameplay = StaticFindObject("/Script/Engine.Default__GameplayStatics")
+    if not gameplay:IsValid() then return false end
+    for _, menu in ipairs(FindAllOf("ui_menu_C") or {}) do
+        if menu:IsValid() and menu:IsInViewport() and menu.screenSwi:IsValid()
+            and menu.screenSwi:GetActiveWidgetIndex() == 1 and menu.canvas_begin:IsValid()
+            and menu.canvas_begin:GetRenderOpacity() <= 0 then
+            local level = gameplay:GetCurrentLevelName(menu, true)
+            if type(level) ~= "string" then level = level:ToString() end
+            if level:lower() == "menu" then return true end
+        end
+    end
+    return false
+end
+
+local function send(command)
+    if not verify(true) or not titleReady() then return end
+    local ready = io.open(mailbox .. "ready", "rb")
+    if not ready then
+        print("[VoidRelaySession] Start the P1 session controller first.\n")
+        return
+    end
+    local nonce = ready:read(33)
+    ready:close()
+    if not nonce or #nonce ~= 32 or not nonce:match("^[0-9a-f]+$") then return end
+    local draft = mailbox .. "draft-" .. nonce
+    local out = io.open(draft, "wb")
+    if not out then return end
+    local written = out:write(nonce .. "\n" .. command)
+    local closed = out:close()
+    if written and closed and os.rename(draft, mailbox .. "request") then
+        print("[VoidRelaySession] Request queued: " .. command .. "\n")
+    else
+        os.remove(draft)
+    end
+end
+
+local function bind(key, command)
+    RegisterKeyBind(key, modifiers, function()
+        ExecuteInGameThread(function()
+            local ok, err = pcall(send, command)
+            if not ok then print("[VoidRelaySession] Request failed: " .. tostring(err) .. "\n") end
+        end)
+    end)
+end
+
+bind(Key.F9, "host")
+bind(Key.F10, "direct")
+bind(Key.F11, "lobby")
+bind(Key.F12, "stop")
