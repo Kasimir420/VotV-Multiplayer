@@ -1,6 +1,6 @@
 # P1-01 — Connection flow, version and session identity
 
-Status: shared host admission, slot transitions and a versioned frame codec are implemented as a Windows library. The loopback harness is separate from the shipped mod. Production Mod transport and discovery are pending.
+Status: the native Windows DLL contains the authenticated admission adapter and shared seat logic. A local lobby directory is provided separately. The game controller wiring, remote qualification and production lobby operation remain pending.
 
 ## Pinned upstream behavior
 
@@ -61,5 +61,35 @@ The local run passed: the intended pair exchanged the probe; the wrong host and 
 [Windows CI run 47687314130](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47687314130) verified commit `77723697865c7d0ce0209009f106fecdbd086bd4`. All five native CTest cases passed, including the strengthened peer-identity admission decision and the direct/selected-lobby loopback regression. The dedicated TLS step repeated the positive and six negative cases on Windows Server 2022 and passed.
 
 This demonstrates one authenticated encrypted channel on the tested Windows TLS stack. It does not qualify GNS, the game's production transport adapter, or a lobby directory. The native seat harness separately verifies that an empty authenticated identity, a duplicate fresh join for the same identity and a reconnect token presented by another identity are refused. P1-01-D01 stays open.
+
+## Native admission adapter and local directory
+
+The `vr_p1_*` entry points in `main.dll` accept a connected Windows TCP socket and a preselected local certificate, private trust root and expected SHA-256 leaf pin. Schannel handles the TLS 1.2 handshake and authenticated encryption. The adapter verifies the peer certificate on both ends, checks the private trust chain and certificate purpose, checks the host name on the client and requires an ECDHE/GCM cipher suite. Certificate retrieval is restricted to local chain data. Admission and reconnect credentials are exchanged after those checks pass. The host checks approval and the eight-player cap for both direct and selected-lobby routes. [Microsoft Schannel authentication](https://learn.microsoft.com/en-us/windows/win32/secauthn/performing-authentication-using-schannel) · [Microsoft certificate-validation reference](https://learn.microsoft.com/en-us/windows/win32/secauthn/manually-validating-schannel-credentials)
+
+The contract is defined in `src/native_session.h`. The caller owns sockets and certificates, assigns unique channel handles, supplies the pins independently of directory output, and retires a superseded channel after authenticated confirmation. Session operations must be serialized off the game thread. The adapter bounds the handshake and admission exchange to an eight-second budget. Deliberate leave and interrupted connections are separate operations. Bootstrap does not open a socket, start a service or change game behavior. The game-facing host/join controller, its long-lived network loop, WAN/NAT/relay operation and real game tests remain outside this qualification.
+
+### Directory operation
+
+Run the following on Windows with PowerShell 7.4 or newer. Start the server in its own console under the same Windows account as the directory client.
+
+```powershell
+pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Serve
+```
+
+In another console, use the actual IDs issued by the host and the port of the loopback test listener.
+
+```powershell
+pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Publish -Lobby $lobby -Session $session -Port $port
+pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Resolve -Lobby $lobby
+pwsh -NoProfile -File tools/Start-VoidRelayLobbyDirectory.ps1 -Operation Remove -Lobby $lobby
+```
+
+The process serves an in-memory catalog of at most 128 entries, with a 30-second renewable lease. It uses a local named pipe with an explicit same-user allow rule and a deny rule for network logons. Only IPv4 loopback routes can be published. Catalog entries contain lobby ID, session ID, address and port. They carry neither credentials nor certificate pins. The operator distributes the CA and expected endpoint pins through a trusted channel, and removes or rotates compromised pins out of band. The adapter currently performs offline chain verification; automated revocation distribution, certificate enrollment and shared remote discovery are unqualified. [Microsoft named-pipe access guidance](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)
+
+### Licensing and qualification boundary
+
+The adapter, directory and harness are original VoidRelay source covered by the repository's MIT license. The adapter calls Windows Schannel, Crypt32 and Winsock from the operating system. The directory uses the PowerShell-shipped .NET libraries. No external runtime, GNS binary, Multivoid code, game asset or certificate is redistributed by this change. The earlier GNS assessment remains a separate source-reference record. Direct and selected-lobby flows remain host-authoritative under D05 and D15.
+
+No external service has been configured or launched. The local process qualifies an explicitly operated directory on one Windows machine. Any remotely accessible deployment requires separate approval and a transport and access policy. P1-01-D01 remains open until the approved production directory and complete game integration have evidence.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.

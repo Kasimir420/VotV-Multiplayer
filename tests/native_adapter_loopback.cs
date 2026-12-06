@@ -1,9 +1,12 @@
 using System;
+using System.Buffers.Binary;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading;
 using System.Threading.Tasks;
 
 public static partial class AuthenticatedLoopback
@@ -41,19 +44,22 @@ public static partial class AuthenticatedLoopback
         using X509Certificate2 clientCert = Issue(ca, false);
         using X509Certificate2 otherClient = Issue(ca, false);
         using X509Certificate2 otherHost = Issue(ca, true);
+        using X509Certificate2 unrelatedCa = CreateCa("VoidRelay native untrusted CA");
         byte[] session = new byte[32];
         byte[] lobby = new byte[32];
-        // Host plus one guest. Reconnect must reuse the occupied seat.
-        IntPtr host = create(2, session, lobby);
+        IntPtr host = create(8, session, lobby);
         if (host == IntPtr.Zero) throw new InvalidOperationException("Native host allocation failed.");
+        using var stopDirectory = new CancellationTokenSource();
+        string directory = Guid.NewGuid().ToString("N");
+        Task directoryServer = VoidRelayLobbyDirectory.Serve(directory, TimeSpan.FromSeconds(30), stopDirectory.Token);
 
         (bool, byte[], ulong) Exchange(ulong channel, byte[] lobbyId, byte[] reconnect,
             X509Certificate2 presentedClient, X509Certificate2 pinnedClient, X509Certificate2 pinnedHost,
-            int approved)
+            int approved, X509Certificate2 clientTrust = null, string hostName = HostName, byte protocol = 1)
         {
             byte[] request = new byte[120];
             Array.Copy(Probe, request, 4);
-            request[7] = 1;
+            request[7] = protocol;
             Array.Copy(System.Text.Encoding.ASCII.GetBytes("0.10.0_2"), 0, request, 8, 8);
             Array.Copy(session, 0, request, 24, 32);
             Array.Copy(lobbyId, 0, request, 56, 32);
@@ -63,6 +69,20 @@ public static partial class AuthenticatedLoopback
             listener.Start();
             try
             {
+                var endpoint = (IPEndPoint)listener.LocalEndpoint;
+                if (!CryptographicOperations.FixedTimeEquals(lobbyId, new byte[32]))
+                {
+                    string lobbyHex = Convert.ToHexString(lobbyId);
+                    byte[] advertisement = VoidRelayLobbyDirectory.Entry(lobbyHex, Convert.ToHexString(session),
+                        endpoint.Address.GetAddressBytes(), (ushort)endpoint.Port);
+                    if (!VoidRelayLobbyDirectory.Register(directory, advertisement).GetAwaiter().GetResult())
+                        throw new InvalidOperationException("Could not register the test lobby.");
+                    byte[] resolved = VoidRelayLobbyDirectory.Lookup(directory, lobbyHex).GetAwaiter().GetResult();
+                    if (resolved == null) throw new InvalidOperationException("Could not resolve the test lobby.");
+                    Array.Copy(resolved, 32, request, 24, 32);
+                    endpoint = new IPEndPoint(new IPAddress(resolved.AsSpan(64, 4)),
+                        BinaryPrimitives.ReadUInt16BigEndian(resolved.AsSpan(68, 2)));
+                }
                 var server = Task.Run(() =>
                 {
                     using TcpClient peer = listener.AcceptTcpClient();
@@ -73,9 +93,10 @@ public static partial class AuthenticatedLoopback
                 });
                 using (var peer = new TcpClient(AddressFamily.InterNetwork))
                 {
-                    peer.Connect(IPAddress.Loopback, ((IPEndPoint)listener.LocalEndpoint).Port);
-                    IntPtr link = dial(peer.Client.Handle, presentedClient.Handle, ca.Handle,
-                        pinnedHost.GetCertHash(HashAlgorithmName.SHA256), HostName, request, response);
+                    peer.Connect(endpoint.Address, endpoint.Port);
+                    IntPtr link = dial(peer.Client.Handle, presentedClient?.Handle ?? IntPtr.Zero,
+                        (clientTrust ?? ca).Handle, pinnedHost.GetCertHash(HashAlgorithmName.SHA256),
+                        hostName, request, response);
                     if (link != IntPtr.Zero) closeLink(link);
                     peer.Close();
                     var result = server.GetAwaiter().GetResult();
@@ -93,8 +114,15 @@ public static partial class AuthenticatedLoopback
             var empty = new byte[32];
             var wrongHost = Exchange(1, empty, empty, clientCert, clientCert, otherHost, 1);
             var wrongClient = Exchange(1, lobby, empty, otherClient, clientCert, hostCert, 1);
-            if (wrongHost.Item1 || wrongClient.Item1 || wrongHost.Item2[0] != 0 || wrongClient.Item2[0] != 0)
+            var wrongTrust = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1, unrelatedCa);
+            var wrongName = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1, null, "other.test");
+            var missingClient = Exchange(1, empty, empty, null, clientCert, hostCert, 1);
+            if (new[] { wrongHost, wrongClient, wrongTrust, wrongName, missingClient }
+                .Any(test => test.Item1 || test.Item2[0] != 0))
                 throw new InvalidOperationException("An unexpected peer reached native admission.");
+            var incompatible = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1, null, HostName, 2);
+            if (incompatible.Item1 || incompatible.Item2[4] != 1)
+                throw new InvalidOperationException("Native adapter accepted an incompatible VoidRelay protocol.");
             var denied = Exchange(1, lobby, empty, clientCert, clientCert, hostCert, 0);
             if (denied.Item1 || denied.Item2[4] != 4)
                 throw new InvalidOperationException("Native lobby join did not respect host refusal.");
@@ -103,14 +131,29 @@ public static partial class AuthenticatedLoopback
                 throw new InvalidOperationException("Native authenticated direct join failed.");
             var token = new byte[32];
             Array.Copy(direct.Item2, 6, token, 0, 32);
-            var full = Exchange(2, lobby, empty, otherClient, otherClient, hostCert, 1);
+            for (byte slot = 2; slot < 8; ++slot)
+            {
+                using X509Certificate2 next = Issue(ca, false);
+                var guest = Exchange(slot, lobby, empty, next, next, hostCert, 1);
+                if (!guest.Item1 || guest.Item2[5] != slot)
+                    throw new InvalidOperationException("Native adapter assigned the wrong guest slot.");
+            }
+            var full = Exchange(8, lobby, empty, otherClient, otherClient, hostCert, 1);
             if (full.Item1 || full.Item2[4] != 5)
                 throw new InvalidOperationException("Native adapter exceeded the host-inclusive limit.");
-            var resumed = Exchange(2, lobby, token, clientCert, clientCert, hostCert, 1);
+            var otherIdentity = Exchange(8, lobby, token, otherClient, otherClient, hostCert, 1);
+            if (otherIdentity.Item1)
+                throw new InvalidOperationException("Another authenticated identity used the seated peer's token.");
+            var resumed = Exchange(8, lobby, token, clientCert, clientCert, hostCert, 1);
             if (!resumed.Item1 || resumed.Item2[5] != 1 || resumed.Item3 != 1)
                 throw new InvalidOperationException("Native lobby reconnect did not supersede the direct channel.");
-            Console.WriteLine("Native DLL mutual TLS, wrong peer rejection, direct join, lobby refusal, capacity and reconnect passed.");
+            Console.WriteLine("Native DLL mutual TLS, pin/chain/name refusal, direct join, directory-resolved lobby, capacity and reconnect passed.");
         }
-        finally { destroy(host); }
+        finally
+        {
+            stopDirectory.Cancel();
+            try { directoryServer.GetAwaiter().GetResult(); }
+            finally { destroy(host); }
+        }
     }
 }

@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'tools/Test-VoidRelayGameBuild.ps1'
+      - 'tools/Start-VoidRelayLobbyDirectory.ps1'
+      - 'tools/VoidRelayLobbyDirectory.cs'
       - 'docs/P0-03-OWNER-TEST.md'
       - 'docs/P7-01-TITLE-VERSION.md'
   workflow_dispatch:
@@ -34,6 +36,9 @@ jobs:
       - name: Verify mutual TLS on loopback
         shell: pwsh
         run: ./tests/Test-AuthenticatedLoopback.ps1 -NativeDll build/Release/main.dll
+      - name: Verify the local lobby directory
+        shell: pwsh
+        run: ./tests/Test-LobbyDirectory.ps1
       - name: Package bootstrap and SHA-256
         shell: pwsh
         run: |
@@ -45,6 +50,9 @@ jobs:
           Copy-Item build/generated/VoidRelayMenu/scripts/main.lua "$menu/scripts/main.lua"
           New-Item -ItemType File -Path "$mod/enabled.txt", "$menu/enabled.txt" | Out-Null
           Copy-Item LICENSE, tools/Test-VoidRelayGameBuild.ps1, docs/P0-03-OWNER-TEST.md, docs/P7-01-TITLE-VERSION.md, build/generated/version.txt $stage
+          $directory = Join-Path $stage 'lobby-directory'
+          New-Item -ItemType Directory -Path $directory | Out-Null
+          Copy-Item tools/Start-VoidRelayLobbyDirectory.ps1, tools/VoidRelayLobbyDirectory.cs $directory
           $version = (Get-Content -LiteralPath build/generated/version.txt -Raw).Trim()
           $name = "VoidRelay-$version-windows-x64.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/$name"

@@ -20,4 +20,5 @@
 - Resumed P1-01 with VoidRelay protocol identification, session identity and host-side admission checks.
 - Added transactional guest seats, bounded reconnect with credential rotation, and direct/selected-lobby loopback coverage for the shared admission flow.
 - Bound reconnect credentials to transport-authenticated peer identities and verified mutual TLS with pinned peers in a Windows loopback fixture.
+- Integrated mutual Schannel TLS with native host admission, direct joins and lobby reconnects. Added a separately operated local lobby directory with bounded, expiring listings.
 - No playable multiplayer release is claimed.

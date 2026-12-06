@@ -1,5 +1,4 @@
-#include "native_tls.h"
-#include "session_wire.h"
+#include "native_session.h"
 
 #include <memory>
 
