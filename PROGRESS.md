@@ -5,7 +5,7 @@ Updated: 2026-12-06.
 - Verified progress toward stable release: **5%**
 - Current phase: P1 — Session foundation
 - Current task: P1-01 — Connection flow, version and session identity
-- Owner-approved early P7-01 slice: title-menu version display.
+- Owner-approved early P7-01 slice: title-menu version display passed.
 - Confirmed playable build: none
 - Stable release: none
 
@@ -22,13 +22,14 @@ P0 passed on 2026-12-06. P1–P9 are OPEN. Use ROADMAP.md weights. Only accepted
 | P0-03 | PASS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native build and offline harness passed at `55cb2eccd701f1873fdbad9ed88a70a6771addec`. The downloaded artifact checksum and fresh local test copy are verified. Owner confirmed normal gameplay startup. Runtime logs show target initialization, Unreal readiness and process-exit deinitialization. The optional console scan warning is explained below. |
 | P0-04 | PASS | [Vanilla baseline procedure and disposable fixture](docs/P0-04-VANILLA-BASELINE.md). Eight backup and working-copy files matched the isolated vanilla source. CPU/RAM sampler smoke passed offline. The owner confirmed load, save, reload and clean exit. Working-copy file changes corroborate the save. All eight backup hashes still match. The subsequent authorized run recorded 60 CPU/RAM samples over 60.724 s and three 60.0 FPS readings. |
 | P1-01 | IN PROGRESS | [Pinned-source connection and admission review](docs/P1-01-CONNECTION-FOUNDATION.md). Traced direct/lobby entry points, the version gate, pending admission and host-inclusive capacity. No P1 gameplay or networking tests were run. |
-| P7-01 version display | AWAITING OWNER GAME TEST | [Implementation, build metadata and owner checks](docs/P7-01-TITLE-VERSION.md). The target `ui_menu` export confirms the root canvas and menu-map guard. CMake offline tests passed for all five stages, revision metadata and invalid versions. A Lua 5.4 fixture passed native rejection, title attachment, pause exclusion, deduplication and delayed attachment after menu recreation. The fixture mocks UE4SS and Unreal. See the native build and archive evidence below. |
+| P7-01 version display | PASS | [Eight acceptance checks and reproduction steps](docs/P7-01-TITLE-VERSION.md). Verified with Windows x64 artifact `0.1.0-dev.4+g9e0d22764f88` in the dedicated 0.10.0_2 installation under explicit test authorization. The remaining P7-01 tasks stay scheduled in P7. |
 
 ### P7-01 version display verification
 
 - [Windows x64 CI run](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47617798999) for `8df6855315a580ca4028e5fc1300aa591b4536a4` passed the native build and both CTest cases, `bootstrap_offline` and `build_version_offline`.
 - Downloaded and verified `VoidRelay-0.1.0-dev.1+g8df6855315a5-windows-x64.zip` from the [Actions artifact](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47617798999/artifacts/15973874197). Its SHA-256 is `e58abc2399deca86842ac8c987da6c2f95c0ad797d3d8b322f2e3d85081157c4`.
 - Extracted the archive to a temporary directory, checked both mod folders and their enable markers, and verified the package version against its name. Re-ran the Lua 5.4 fixture against the downloaded script and matched its generated gate name to the native DLL. No game session or game installation was used for these checks.
+- [Final Windows x64 CI run](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47681598065) for `9e0d22764f8804c9b82649c42efbea1e9100b94d` passed both CTest cases. The [downloaded dev.4 ZIP](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47681598065/artifacts/16000808319) matched its SHA-256 sidecar, `cb3e4d3a7f22fa968e4a5da72457fad8cf0d1c5c7c9026f5a56a6efdc393ce3d`. The expanded Lua fixture passed locally before packaging and the installed components matched the archive.
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -39,10 +40,10 @@ Audit publication evidence: on Windows 11 Pro x64, `git diff --cached --check` p
 Preserve existing entries. Report new deviations immediately in the active session and pause the affected work pending owner disposition.
 
 - P7-01-D01 (2026-12-06): the title-menu version display was originally scheduled with P7-01. The owner explicitly approved implementing this slice during P1-01. The remaining P7-01 scope and its acceptance remain in P7. Status: RESOLVED / owner approved.
-- P7-01-D02 (2026-12-06): visual and navigation evidence is pending. The offline fixture cannot establish rendered placement, overlap, or navigation in the target executable. The owner test verifies the exact line on the title and settings screens, exclusion from the pause menu and gameplay, and single attachment on return to title. Status: BLOCKED for visual acceptance / awaiting owner-run evidence.
-- P7-01-D03 (2026-12-06): the owner reported a missing title line. In the inspected isolated installation, the mod inventory and both logs show only the legacy P0-03 native bootstrap at `55cb2ecc`; `VoidRelayMenu` was absent. The owner authorized diagnosis, repair, and repeat game tests confined to P7-01. Verify the complete artifact in a separate disposable copy before assessing the runtime behavior. Status: INVESTIGATING.
-- P7-01-D04 (2026-12-06): with the complete original artifact, the label rendered over the opening credit screen as well as over the title menu. The root canvas is present for both screens. The target widget switcher separates the loading/intro panel from the title panel. Attach to the title panel and repeat the approved test. Status: RETEST PENDING.
-- P7-01-D05 (2026-12-06): dev.2 hid the line on the loading panel, then showed it over the black opening transition. The target's title panel also contains `canvas_begin` at Z-order 1, which supplies the fading intro overlay. Place the label below that overlay and retest. Status: RETEST PENDING.
+- P7-01-D02 (2026-12-06): visual and navigation evidence was pending after offline testing. The owner-authorized dev.4 test supplied title, settings, gameplay, pause, return, two viewport sizes and clean exit evidence. Status: RESOLVED / retest passed.
+- P7-01-D03 (2026-12-06): the owner reported a missing title line. The isolated installation contained only the legacy P0-03 bootstrap at `55cb2ecc`. Added package-to-install verification and diagnosed missing menu files in the native log. The preflight refused the stale DLL and passed after replacing both components. Status: RESOLVED / retest passed.
+- P7-01-D04 (2026-12-06): the first artifact displayed the label over opening credits. The final implementation uses the same horizontal box as the vanilla version and waits until intro opacity reaches zero. The dev.4 run showed opening credits without the suffix. Status: RESOLVED / retest passed.
+- P7-01-D05 (2026-12-06): dev.2 displayed the line during the black opening transition even after separating the loading panel. The explicit fade gate also kept the suffix out of the return-to-title fade in dev.4. Status: RESOLVED / retest passed.
 
 Recorded on 2026-12-05 CET during P0-01. In each row, the cited paths refer to the audit pin unless noted. The owner explicitly approved all six dispositions on 2026-12-05 after planning review. The approved requirements are unchanged.
 
