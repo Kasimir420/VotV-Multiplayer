@@ -42,6 +42,7 @@ local function createMenu(level)
     local canvas = {
         children = children,
         IsValid = valid,
+        GetFName = function() return unrealName("screen") end,
         GetChildrenCount = function() return #children end,
         GetChildAt = function(_, index) return children[index + 1] end,
         AddChildToCanvas = function(_, child)
@@ -54,7 +55,14 @@ local function createMenu(level)
             }
         end,
     }
-    return { CanvasPanel_0 = canvas, IsValid = valid, level = level,
+    local switcher = {
+        IsValid = valid,
+        GetWidgetAtIndex = function(_, index)
+            assert(index == 1, "attach to the title panel, never the intro panel")
+            return canvas
+        end,
+    }
+    return { screenSwi = switcher, children = children, IsValid = valid, level = level,
         GetFName = function() return unrealName("ui_menu_C_0") end }
 end
 StaticConstructObject = function(class, _, name)
@@ -75,22 +83,22 @@ FindAllOf = function(class)
 end
 
 dofile(script)
-assert(callbacks == 0 and #title.CanvasPanel_0.children == 0)
+assert(callbacks == 0 and #title.children == 0)
 assert(messages[#messages]:find("has not accepted", 1, true))
 nativeAccepted = true
 dofile(script)
 assert(callbacks == 1)
-assert(title.CanvasPanel_0.children[1].text == "VoidRelay v" .. version .. " | " .. status)
+assert(title.children[1].text == "VoidRelay v" .. version .. " | " .. status)
 newMenu(title)
 newMenu(pause)
-assert(#title.CanvasPanel_0.children == 1 and #pause.CanvasPanel_0.children == 0)
+assert(#title.children == 1 and #pause.children == 0)
 
 local recreatedTitle = createMenu("menu")
-local canvas = recreatedTitle.CanvasPanel_0
-recreatedTitle.CanvasPanel_0 = nil
+local switcher = recreatedTitle.screenSwi
+recreatedTitle.screenSwi = nil
 newMenu(recreatedTitle)
 assert(pending)
-recreatedTitle.CanvasPanel_0 = canvas
+recreatedTitle.screenSwi = switcher
 pending()
-assert(#canvas.children == 1)
+assert(#recreatedTitle.children == 1)
 assert(messages[#messages]:find("attached VoidRelay", 1, true))

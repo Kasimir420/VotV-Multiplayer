@@ -40,6 +40,8 @@ Preserve existing entries. Report new deviations immediately in the active sessi
 
 - P7-01-D01 (2026-12-06): the title-menu version display was originally scheduled with P7-01. The owner explicitly approved implementing this slice during P1-01. The remaining P7-01 scope and its acceptance remain in P7. Status: RESOLVED / owner approved.
 - P7-01-D02 (2026-12-06): visual and navigation evidence is pending. The offline fixture cannot establish rendered placement, overlap, or navigation in the target executable. The owner test verifies the exact line on the title and settings screens, exclusion from the pause menu and gameplay, and single attachment on return to title. Status: BLOCKED for visual acceptance / awaiting owner-run evidence.
+- P7-01-D03 (2026-12-06): the owner reported a missing title line. In the inspected isolated installation, the mod inventory and both logs show only the legacy P0-03 native bootstrap at `55cb2ecc`; `VoidRelayMenu` was absent. The owner authorized diagnosis, repair, and repeat game tests confined to P7-01. Verify the complete artifact in a separate disposable copy before assessing the runtime behavior. Status: INVESTIGATING.
+- P7-01-D04 (2026-12-06): with the complete original artifact, the label rendered over the opening credit screen as well as over the title menu. The root canvas is present for both screens. The target widget switcher separates the loading/intro panel from the title panel. Attach to the title panel and repeat the approved test. Status: RETEST PENDING.
 
 Recorded on 2026-12-05 CET during P0-01. In each row, the cited paths refer to the audit pin unless noted. The owner explicitly approved all six dispositions on 2026-12-05 after planning review. The approved requirements are unchanged.
 

@@ -31,8 +31,8 @@ local function attach(menu)
         return true
     end
 
-    local canvas = menu.CanvasPanel_0
-    if not canvas or not canvas:IsValid() then
+    local switcher = menu.screenSwi
+    if not switcher or not switcher:IsValid() then
         return false
     end
     local gameplay = StaticFindObject("/Script/Engine.Default__GameplayStatics")
@@ -42,6 +42,12 @@ local function attach(menu)
     end
     if levelName:lower() ~= "menu" then
         return levelName ~= ""
+    end
+
+    -- In the target widget switcher, panel 0 is the intro/loading screen.
+    local canvas = switcher:GetWidgetAtIndex(1)
+    if not canvas:IsValid() or canvas:GetFName():ToString() ~= "screen" then
+        return false
     end
 
     for index = 0, canvas:GetChildrenCount() - 1 do

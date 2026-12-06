@@ -131,6 +131,12 @@ extern "C" __declspec(dllexport) void* start_mod() noexcept {
             return nullptr;
         }
 
+        const auto menu = directory.parent_path().parent_path() / L"VoidRelayMenu";
+        std::error_code fileError;
+        if (!std::filesystem::is_regular_file(menu / L"scripts" / L"main.lua", fileError)
+            || !std::filesystem::is_regular_file(menu / L"enabled.txt", fileError)) {
+            Log("menu_unavailable reason=missing_menu_files install_both_artifact_mod_folders");
+        }
         InterlockedExchange(&active, 1);
         Log("initialized game=0.10.0_2 loader=4.0.0");
         return &mod;
