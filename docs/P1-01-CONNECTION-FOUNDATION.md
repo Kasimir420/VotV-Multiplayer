@@ -92,4 +92,10 @@ The adapter, directory and harness are original VoidRelay source covered by the 
 
 No external service has been configured or launched. The local process qualifies an explicitly operated directory on one Windows machine. Any remotely accessible deployment requires separate approval and a transport and access policy. P1-01-D01 remains open until the approved production directory and complete game integration have evidence.
 
+### Native adapter evidence, 2026-12-06
+
+[Windows Server 2022 x64 CI](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47689264300) built commit `6355602fb7fc49546b8a4c2810912593878dffda` with MSVC and passed all five native CTest regressions. The native integration test loaded `build/Release/main.dll` and invoked its actual exports over TCP loopback. A direct client and six directory-resolved clients occupied all seven guest seats. The next guest was refused. A lobby reconnect from the original client superseded the direct channel; a different authenticated identity could not use that client's credential. Wrong host or client pins, a wrong trust root, a wrong hostname, a missing client certificate, an incompatible protocol and host refusal were each rejected. The independent managed TLS qualification also passed.
+
+The local directory suite passed registration, lookup, explicit removal, expiry, non-loopback address rejection and cross-process CLI shutdown. It checked that the pipe was unreachable after shutdown. The operator script and its source ship in `lobby-directory/` inside the [test artifact](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47689264300/artifacts/16003578606). The downloaded ZIP matched SHA-256 `5c43460cbc7ff2ea743e204460ada52e6873dd1d909e348af1fc8df727c3bb67` and its extracted DLL passed the native integration test again locally.
+
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.
