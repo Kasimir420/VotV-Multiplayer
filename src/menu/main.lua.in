@@ -69,7 +69,8 @@ local function attach(menu)
     local ok, err = pcall(function()
         slot:SetPosition({ X = 20, Y = 20 })
         slot:SetAutoSize(true)
-        slot:SetZOrder(20)
+        -- The title controls use this layer. The fading intro overlay sits above it at 1.
+        slot:SetZOrder(0)
     end)
     if not ok then
         label:RemoveFromParent()

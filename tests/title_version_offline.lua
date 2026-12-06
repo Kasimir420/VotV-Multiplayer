@@ -51,7 +51,7 @@ local function createMenu(level)
                 IsValid = valid,
                 SetPosition = function(_, pos) assert(pos.X == 20 and pos.Y == 20) end,
                 SetAutoSize = function(_, auto) assert(auto) end,
-                SetZOrder = function(_, order) assert(order > 0) end,
+                SetZOrder = function(_, order) assert(order == 0, "keep the intro overlay above the label") end,
             }
         end,
     }
