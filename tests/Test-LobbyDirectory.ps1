@@ -34,3 +34,4 @@ try {
 } finally {
     $probe.Dispose()
 }
+exit 0
