@@ -7,15 +7,15 @@ This is VoidRelay for Voices of the Void **0.10.0_2**, a vanilla-first cooperati
 1. Identify the next unblocked roadmap task and its exact expected outcome and acceptance criteria.
 2. Inspect the actual repository, upstream source and target-game behavior. Record evidence, uncertainties and permitted reuse before implementation. Never assume 0.9.0n behavior equals 0.10.0_2.
 3. Implement only the approved task. Preserve working components, avoid unrelated refactors and avoid changes to vanilla gameplay.
-4. Run applicable automated tests that do not start the game. Provide the test build and instructions to the owner for practical game and host/client tests. Record the test steps or command, build identity, environment, expected and observed results, and limitations. Wait for the owner's results before accepting any game test.
+4. Run applicable automated tests that do not start the game. Provide the test build and instructions for owner-run game and host/client tests, unless the owner explicitly authorizes agent execution within the stated test scope. Record the test steps or command, build identity, environment, expected and observed results, and limitations. Accept game results only from the authorized test execution.
 5. Update PROGRESS.md and CHANGELOG.md, record tests and review the diff against the task. Commit and push authorized development changes to this repository. Prefer focused commits; never force-push, rewrite history, delete branches or publish a release without explicit approval.
 6. Proceed only when the preceding required gate is satisfied; otherwise report the blocker. Work on an independent task only if it cannot conceal or compound a reported deviation.
 
-## Owner control of game sessions
+## Approval for game sessions
 
-- Start Voices of the Void only with the owner's explicit prior approval for that launch. Never end a running VotV process, including a process started by an agent.
-- Use Computer Use to operate the game only with the owner's explicit prior consent. Never simulate keyboard or mouse input in the game or intervene in an active gameplay session.
-- The owner personally performs all practical in-game tests. Provide ready-to-use test builds and detailed test instructions, then wait for the owner to report the results.
+- Obtain explicit owner approval before every future Voices of the Void launch. Each approval applies only to its stated test scope and does not carry forward to another launch or task.
+- Without explicit approval for the specific test scope, do not launch, operate, or end the game. Use Computer Use and game inputs only when the owner has authorized that test and those actions.
+- The owner performs practical in-game tests by default. Provide ready-to-use builds and test instructions, then wait for owner results unless the owner explicitly approves agent execution. The one-time approval granted on 2026-12-06 covers only the isolated P0-04 performance test, including its launch, controls, and shutdown.
 - Static analysis, builds, and automated tests that do not start the game may proceed independently within the approved roadmap.
 
 ## Strict deviation alarm (mandatory)
