@@ -7,10 +7,11 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
-public static class AuthenticatedLoopback
+public static partial class AuthenticatedLoopback
 {
     private const string HostName = "voidrelay.test";
     private static readonly SslApplicationProtocol Protocol = new SslApplicationProtocol("voidrelay-test/1");
