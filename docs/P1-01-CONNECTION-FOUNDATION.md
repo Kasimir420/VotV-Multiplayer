@@ -26,6 +26,17 @@ The host event loop owns one table of seven guest slots. Both routes carry the s
 
 The loopback fixture binds solely to IPv4 `127.0.0.1` on an ephemeral port. It exchanges versioned binary frames, checks both routes against the same table and exercises refusal and acknowledgment across real sockets. Credentials in that fixture exist only inside the local test. A production transport must encrypt the exchange, authenticate the intended host, assign unique channel handles and separate the client's offered seat from a confirmed admission. The fixture's selected lobby is a local listing and does not provide production discovery.
 
+## 2026-12-06 test evidence
+
+[GitHub Actions run 47685225552](https://github.com/Kasimir420/VotV-Multiplayer/actions/runs/47685225552) built commit `c2668a982285be93f4166f707de4190783fda4bc` with MSVC on Windows Server 2022 x64. `ctest --test-dir build -C Release --output-on-failure --verbose` reported five passes and zero failures.
+
+| Test | Result |
+| --- | --- |
+| `session_admission_offline` | PASS. Exact game label, VoidRelay protocol, wrong-session and host refusals, one-to-eight configuration and host-inclusive capacity. |
+| `host_session_offline` | PASS. Failed initial delivery leaves slot 1 available. Seven guests fill the table. On failed reconnect acknowledgment the old channel remains current. Success replaces its channel and rotates the credential. Disconnect expiry and explicit leave release the seat. |
+| `session_loopback` | PASS. Direct and selected-lobby joins share one real loopback listener and host table. Wrong protocol, target, lobby and host decisions are refused. Both routes refuse overflow. Aborted initial and reconnect offers leave the table intact. Reconnect crosses routes, and released slots can be assigned again. Malformed frames also fail decoding. |
+| Bootstrap and build version regressions | PASS. No game launch, connection to an external service or gameplay observation was required or performed. |
+
 ## Production and game gates
 
 The pinned GNS headers distinguish strong IP authentication from unauthenticated connection modes. Upstream additionally uses its own peer identity layer and external master/rendezvous integration. No third-party implementation or service has been imported into VoidRelay. Before enabling production paths, qualify the exact transport build and identity flow, record distribution notices, and select an approved discovery source. Keep authentication, host approval and the hard cap independent of the chosen route. After integration, provide the owner an isolated test artifact and procedure for host/client acceptance. A P1 launch or game operation requires explicit approval. The full phase requires a repeatable, real two-player join/leave/rejoin session.
