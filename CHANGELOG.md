@@ -11,4 +11,5 @@
 - Added the read-only P0-03 target-build check and recorded four static results plus loader qualification findings.
 - Built and verified the Windows-x64 P0-03 bootstrap artifact. The owner-operated game test and reviewed lifecycle logs passed for the minimal loader configuration.
 - Prepared the P0-04 vanilla measurement procedure and verified a local backup and working copy of the isolated test world.
+- Recorded the passing owner-operated P0-04 save/reload result and verified backup integrity. Vanilla performance measurements remain outstanding.
 - No playable multiplayer release is claimed.
