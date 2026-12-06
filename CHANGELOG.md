@@ -7,4 +7,5 @@
 - Recorded the P0-02 local build fingerprints, package and Blueprint comparison, compatibility matrix, and pending decisions before clean target checks.
 - Recorded owner approval of the four P0-02 dispositions, including separate official game files and disposable test saves.
 - Verified the official 0.10.0_2 distribution and documented the owner-operated P0-02 test handoff.
+- Accepted P0-02 with owner-reported vanilla observations and verified cooked inventory and save metadata. Recorded requirements for P2, P4 and P6.
 - No playable mod build or implementation is claimed.

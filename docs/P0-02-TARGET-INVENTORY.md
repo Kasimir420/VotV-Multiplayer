@@ -1,6 +1,6 @@
 # P0-02 — Target installation inventory
 
-Status: static inventory recorded. The owner approved all four dispositions on 2026-12-05. Official build identity is verified. Isolated gameplay evidence awaits owner testing. See [PROGRESS.md](../PROGRESS.md#deviations-mandatory-immediate-alarm).
+Status: static inventory recorded. The owner approved all four dispositions on 2026-12-05. P0-02 accepted on 2026-12-06. See the acceptance evidence below. See [PROGRESS.md](../PROGRESS.md#deviations-mandatory-immediate-alarm).
 
 ## Inputs and identity
 
@@ -48,7 +48,7 @@ Environment: Windows 11 Pro x64 (10.0.26300). Game artifacts are identified abov
 
 The publisher's itch.io download labeled Alpha `0.10.0_2` (upload `20450350`, version 1) was downloaded and extracted separately. The 2,443,341,350-byte archive SHA-256 is `2b242bea2f6432434e1be1f8b09d5ed9dfd9901f378455d1fd807e7d3117cb42`. The launcher, shipping executable and base pak SHA-256 values match the inspected copy exactly. The clean extraction has only the shipping executable under `VotV/Binaries/Win64` and only the base pak under `VotV/Content/Paks`.
 
-The earlier agent launch displayed a game window and created initial configuration files under the temporary fixture's `Saved` directory. The owner stopped Computer Use before gameplay was observed. This is setup evidence only. P0-02 awaits the following owner-operated tests. P0-03 awaits P0-02 acceptance.
+The earlier agent launch displayed a game window and created initial configuration files under the temporary fixture's `Saved` directory. The owner stopped Computer Use before gameplay was observed. This is setup evidence only. This was the original owner-operated test handoff. See the later evidence and acceptance decision below.
 
 1. **Isolate the test.** Use the separate official extraction without a mod or loader. When ready, manually launch the shipping executable with `-UserDir="<fresh absolute test directory>" -SaveToUserDir`. Use the separate official `WindowsNoEditor` root as the working directory. Confirm a `Saved` tree appears under the selected test directory before creating a disposable world such as `VoidRelayP002`. If an existing profile or world appears, stop and report it.
 2. **Check inventory.** Pick up an ordinary loose item using the controls shown in the game. Open inventory, record the name and quantity, and move it to a visibly different position. Try rotation or separate compartments if supported for that item. Transfer one item to a reachable vanilla container and reopen the container. Record the observed location and quantity, and any loss or duplication.
@@ -56,3 +56,32 @@ The earlier agent launch displayed a game window and created initial configurati
 4. **Return evidence.** For each check, give PASS, FAIL or NOT TESTED and describe what actually happened. Include the build label, game mode, steps and expected versus observed results. Screenshots are optional. Keep personal paths and raw save files out of the public record.
 
 Pricing and transactions remain scheduled for P4. No prior-version inventory, save or price implementation has been imported.
+
+## P0-02 acceptance evidence — 2026-12-06
+
+### Owner-reported single-player observations
+
+The owner reports extensive play on `0.10.0_2` and confirms that the separate official vanilla copy started and loaded a new world. The owner observed free inventory placement and ordered or grid-like placement, mouse-wheel rotation with the precise modifier uncertain, drag-and-drop between inventories and containers, number-key quick actions with exact behavior unverified, sorting, stacking, dedicated equipment slots and a separate hotbar. Items and their observed inventory positions survived save and reload. The owner reports capacity constraints for inventory and hotbar. The units, formula and coupling of the two limits remain open.
+
+These are attributed player observations. The launch and new-world load are the owner's report from the prepared installation. The detailed behavior is from the owner's broader play on this release. No individual run log, save file comparison, proof of container-item persistence or multiplayer result was supplied.
+
+### Reproducible static checks
+
+- Inspect the verified official pak using the `repak` and `UAssetGUI` procedure above. Repeat it for `VotV/Content/umg/test/inventoryComponent`, `ui_FreeLayoutInventory` in the same folder, and `VotV/Content/main/structs/struct_equipmentSpecials` and `struct_inventoryItemUniqueProperty`, including each matching export payload. All four exports parsed successfully. Distinguish imported or declared names from actual runtime invocation.
+- The item struct has position, rotation, amount, compartment and nested data. The layout widget declares drag lifecycle, `processSnapToGrid`, item sorting, slot acceptance and hotbar and equipment updates. The unique item property struct has a byte-valued maximum-stack field. Equipment rules expose an occupied slot class.
+- The inventory component declares total, maximum and additional volume, an infinite-volume flag and volume checking functions. The layout has an integer hotbar capacity, an aggregate amount and a separate hotbar-capacity check. This identifies candidate state and validation sites. The active unit, calculation, transfer rules and interplay of the caps are still unknown.
+- Packaged `VotV/Config/DefaultInput.ini` maps inventory to Tab and `hotbar_1` through `hotbar_10` to the number row 1 through 0. It declares scroll and a general rotate action. This does not resolve the in-inventory wheel modifier, context-specific quick actions or remapping behavior.
+- Cooked 0.10.0_2 player and game-mode packages reference the new inventory components and record types. The game-mode includes imports for project-saved-directory and compressed loading. Save container and metadata exports reference compressed saving, and the metadata package refers to separate save and backup locations. Actual files written, payload format, write ordering and preservation of rotation, stacks, equipment, hotbar or container placement across restart remain unverified.
+
+### Supplemental sources
+
+- [Settings guide](https://voicesofthevoid.wiki.gg/wiki/Guides/Settings) and [Tutorial guide](https://voicesofthevoid.wiki.gg/wiki/Gamemodes/Tutorial) were available as indexed excerpts. Direct requests returned HTTP 403. The excerpts corroborate the inventory and hotbar keys at a general level. The tutorial labels itself incomplete and describes an R-based drop action that conflicts with the publisher's 0.10.0_2 R/hold-R change. Its wheel-rotation example is about world placement, so it supplies no inventory modifier evidence.
+- The [publisher's 0.10.0_2 devlog](https://mrdrnose.itch.io/votv/devlog/1772072/voices-of-the-void-alpha-0100-2-early-010-preview) documents inventory changes and confirms that R/hold-R was reassigned. It provides release context for the target rather than test results for VoidRelay.
+
+### Adapter requirements and remaining gates
+
+- **P2-03/P2-04.** Preserve independent player inventory, positions, rotation, quantities, stacks, container ownership, equipment and hotbar assignments. Validate target slot acceptance and transfer rules on the host. Apply transfers and stack changes atomically and preserve ordering after sort operations. Cover free placement and snap behavior, quick actions, capacity boundaries and conflicts without changing vanilla rules.
+- **P6-01/P6-03.** Verify the active target save boundaries with disposable saves. Preserve inventory and container placement, rotation, quantity, stack membership, equipment and hotbar assignments across reload, reconnect and restart. Keep prior-version record layouts out of the implementation. Verify recovery and concurrent changes under the existing persistence gates.
+- **P4.** Resolve prices, item availability and transaction behavior from the target. Preserve the target's original values and economy, with evidence under the P4 gate.
+
+**P0-02 PASS.** The official target installation was verified, inspected and compared with 0.9.0n. The compatibility matrix records relevant systems, observed differences, unknowns and adapter requirements. The owner also confirmed startup and new-world load. Further vanilla repetitions are unnecessary for this inventory gate. Actual save-file writes and interaction details stay open for the tasks that depend on them. P0-03 startup and shutdown require owner evidence from the new bootstrap build.
