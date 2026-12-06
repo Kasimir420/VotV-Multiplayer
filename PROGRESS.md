@@ -4,7 +4,7 @@ Updated: 2026-12-06.
 
 - Verified progress toward stable release: **0%**
 - Current phase: P0 — Foundation
-- Current task: P0-04 — Test baseline
+- Current task: P0-04 — Test baseline, **AWAITING OWNER MEASUREMENTS**
 - Confirmed playable build: none
 - Stable release: none
 
@@ -19,6 +19,7 @@ All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. E
 | P0-01 | PASS | [Pinned-source audit, inventories and check results](docs/P0-01-UPSTREAM-AUDIT.md). Multivoid pin `d80b31f5c0e8340ad24500ff5a11896a0bfafa29`. Verified upstream identity and repository integrity, dependency metadata and source restrictions. Direct reuse failed the source comparison. No build, installation or host/client testing was required for the source audit or performed. All six dispositions are approved and unresolved material is excluded. Evidence commit: `bfcc51f61017204a26a72d3561102179b6fa8c4d`. |
 | P0-02 | PASS | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. Official upload 20450350 matches the static inventory byte-for-byte for the launcher, shipping executable and base pak. Owner confirmed clean launch and new-world load. The expanded inventory/save matrix distinguishes owner observations, reproducible static checks and open questions for P2/P6. |
 | P0-03 | PASS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native build and offline harness passed at `55cb2eccd701f1873fdbad9ed88a70a6771addec`. The downloaded artifact checksum and fresh local test copy are verified. Owner confirmed normal gameplay startup. Runtime logs show target initialization, Unreal readiness and process-exit deinitialization. The optional console scan warning is explained below. |
+| P0-04 | AWAITING OWNER MEASUREMENTS | [Vanilla baseline procedure and disposable fixture](docs/P0-04-VANILLA-BASELINE.md). Eight backup and working-copy files matched the isolated vanilla source. CPU/RAM sampler smoke passed offline. Real FPS/CPU/RAM measurements and restored save loading remain pending. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
