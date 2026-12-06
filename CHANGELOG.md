@@ -12,4 +12,5 @@
 - Built and verified the Windows-x64 P0-03 bootstrap artifact. The owner-operated game test and reviewed lifecycle logs passed for the minimal loader configuration.
 - Prepared the P0-04 vanilla measurement procedure and verified a local backup and working copy of the isolated test world.
 - Recorded the passing owner-operated P0-04 save/reload result and verified backup integrity. Completed the authorized vanilla FPS/CPU/RAM baseline and accepted P0-04 and Phase 0.
+- Started P1-01 with the pinned upstream connection and host admission review.
 - No playable multiplayer release is claimed.
