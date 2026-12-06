@@ -44,38 +44,34 @@ local function attach(menu)
         return levelName ~= ""
     end
 
-    -- In the target widget switcher, panel 0 is the intro/loading screen.
-    local canvas = switcher:GetWidgetAtIndex(1)
-    if not canvas:IsValid() or canvas:GetFName():ToString() ~= "screen" then
+    -- The title panel is activated before its intro overlay finishes fading.
+    local intro = menu.canvas_begin
+    local vanilla = menu.txt_version
+    if switcher:GetActiveWidgetIndex() ~= 1 or not intro or not intro:IsValid()
+        or intro:GetRenderOpacity() > 0 or not vanilla or not vanilla:IsValid()
+        or vanilla:GetText():ToString() == "" then
         return false
     end
 
-    for index = 0, canvas:GetChildrenCount() - 1 do
-        local child = canvas:GetChildAt(index)
+    local row = vanilla:GetParent()
+    if not row:IsValid() or row:GetFName():ToString() ~= "HorizontalBox_122" then
+        return false
+    end
+    for index = 0, row:GetChildrenCount() - 1 do
+        local child = row:GetChildAt(index)
         if child:IsValid() and child:GetFName():ToString() == labelName then
             return true
         end
     end
 
     local textClass = StaticFindObject("/Script/UMG.TextBlock")
-    local label = StaticConstructObject(textClass, canvas, FName(labelName))
+    local label = StaticConstructObject(textClass, row, FName(labelName))
     assert(label:IsValid(), "could not construct title label")
-    label:SetText(FText(labelText))
+    label:SetFont(vanilla.Font)
+    label:SetColorAndOpacity(vanilla.ColorAndOpacity)
+    label:SetText(FText(" | " .. labelText))
     label:SetVisibility(hitTestInvisible)
-    label:SetShadowOffset({ X = 1, Y = 1 })
-
-    local slot = canvas:AddChildToCanvas(label)
-    assert(slot:IsValid(), "could not attach title label")
-    local ok, err = pcall(function()
-        slot:SetPosition({ X = 20, Y = 20 })
-        slot:SetAutoSize(true)
-        -- The title controls use this layer. The fading intro overlay sits above it at 1.
-        slot:SetZOrder(0)
-    end)
-    if not ok then
-        label:RemoveFromParent()
-        error(err)
-    end
+    assert(row:AddChildToHorizontalBox(label):IsValid(), "could not attach title label")
     log("attached " .. labelText)
     return true
 end
@@ -85,22 +81,22 @@ local function attachWhenReady(menu, attempts)
     if not ok then
         log("error: " .. tostring(done))
     elseif not done and attempts > 0 then
-        ExecuteInGameThreadWithDelay(100, function()
+        ExecuteInGameThreadWithDelay(250, function()
             attachWhenReady(menu, attempts - 1)
         end)
     elseif not done then
-        log("skipped: menu canvas or level did not become ready")
+        log("skipped: title menu did not finish loading")
     end
 end
 
 NotifyOnNewObject(menuClass, function(menu)
     ExecuteInGameThread(function()
-        attachWhenReady(menu, 10)
+        attachWhenReady(menu, 480)
     end)
 end)
 
 ExecuteInGameThread(function()
     for _, menu in ipairs(FindAllOf("ui_menu_C") or {}) do
-        attachWhenReady(menu, 10)
+        attachWhenReady(menu, 480)
     end
 end)

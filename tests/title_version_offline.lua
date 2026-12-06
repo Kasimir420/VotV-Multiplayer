@@ -39,31 +39,31 @@ end
 
 local function createMenu(level)
     local children = {}
-    local canvas = {
+    local font, color = {}, {}
+    local row = {
         children = children,
         IsValid = valid,
-        GetFName = function() return unrealName("screen") end,
+        GetFName = function() return unrealName("HorizontalBox_122") end,
         GetChildrenCount = function() return #children end,
         GetChildAt = function(_, index) return children[index + 1] end,
-        AddChildToCanvas = function(_, child)
+        AddChildToHorizontalBox = function(_, child)
+            assert(child.font == font and child.color == color, "reuse the vanilla style")
             children[#children + 1] = child
-            return {
-                IsValid = valid,
-                SetPosition = function(_, pos) assert(pos.X == 20 and pos.Y == 20) end,
-                SetAutoSize = function(_, auto) assert(auto) end,
-                SetZOrder = function(_, order) assert(order == 0, "keep the intro overlay above the label") end,
-            }
+            return { IsValid = valid }
         end,
     }
-    local switcher = {
-        IsValid = valid,
-        GetWidgetAtIndex = function(_, index)
-            assert(index == 1, "attach to the title panel, never the intro panel")
-            return canvas
-        end,
+    local vanilla = {
+        IsValid = valid, GetFName = function() return unrealName("txt_version") end,
+        GetText = function() return unrealName("Alpha 0.10.0") end,
+        GetParent = function() return row end,
+        Font = font, ColorAndOpacity = color,
     }
-    return { screenSwi = switcher, children = children, IsValid = valid, level = level,
-        GetFName = function() return unrealName("ui_menu_C_0") end }
+    children[1] = vanilla
+    local menu = { children = children, IsValid = valid, level = level, txt_version = vanilla,
+        opacity = 0, activePanel = 1, GetFName = function() return unrealName("ui_menu_C_0") end }
+    menu.canvas_begin = { IsValid = valid, GetRenderOpacity = function() return menu.opacity end }
+    menu.screenSwi = { IsValid = valid, GetActiveWidgetIndex = function() return menu.activePanel end }
+    return menu
 end
 StaticConstructObject = function(class, _, name)
     assert(class == "/Script/UMG.TextBlock")
@@ -72,7 +72,8 @@ StaticConstructObject = function(class, _, name)
         GetFName = function() return name end,
         SetText = function(self, text) self.text = text end,
         SetVisibility = function(_, visibility) assert(visibility == 3) end,
-        SetShadowOffset = function() end,
+        SetFont = function(self, font) self.font = font end,
+        SetColorAndOpacity = function(self, color) self.color = color end,
     }
 end
 
@@ -83,22 +84,26 @@ FindAllOf = function(class)
 end
 
 dofile(script)
-assert(callbacks == 0 and #title.children == 0)
+assert(callbacks == 0 and #title.children == 1)
 assert(messages[#messages]:find("has not accepted", 1, true))
 nativeAccepted = true
 dofile(script)
 assert(callbacks == 1)
-assert(title.children[1].text == "VoidRelay v" .. version .. " | " .. status)
+assert(title.children[1]:GetText():ToString() == "Alpha 0.10.0")
+assert(title.children[2].text == " | VoidRelay v" .. version .. " | " .. status)
 newMenu(title)
 newMenu(pause)
-assert(#title.children == 1 and #pause.children == 0)
+assert(#title.children == 2 and #pause.children == 1)
 
 local recreatedTitle = createMenu("menu")
-local switcher = recreatedTitle.screenSwi
-recreatedTitle.screenSwi = nil
+recreatedTitle.activePanel = 0
+recreatedTitle.opacity = 0.5
 newMenu(recreatedTitle)
-assert(pending)
-recreatedTitle.screenSwi = switcher
+assert(pending and #recreatedTitle.children == 1)
+recreatedTitle.activePanel = 1
 pending()
 assert(#recreatedTitle.children == 1)
+recreatedTitle.opacity = 0
+pending()
+assert(#recreatedTitle.children == 2)
 assert(messages[#messages]:find("attached VoidRelay", 1, true))

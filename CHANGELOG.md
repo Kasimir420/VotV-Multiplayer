@@ -15,4 +15,5 @@
 - Started P1-01 with the pinned upstream connection and host admission review.
 - Added build-derived SemVer and a title-menu version line to the owner-approved early P7-01 scope. Visual qualification is pending.
 - Restricted the version line to the title panel and added verification that both installed components match the downloaded package.
+- Placed the version suffix beside the original game version with the same runtime typography and color, gated on completion of the title intro.
 - No playable multiplayer release is claimed.

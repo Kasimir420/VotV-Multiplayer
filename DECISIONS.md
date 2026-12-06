@@ -43,3 +43,5 @@ P0-03 acceptance requires a successful native Windows-x64 build, a testable arti
 ### 2026-12-06 — Main-menu version display ahead of P7
 
 The owner explicitly approved pulling forward the version display from P7-01 during P1-01. Add one persistent, non-interactive line in the upper left of the original title menu. Derive the number and status from the built VoidRelay version. Use SemVer with `dev`, `alpha`, `beta` and `rc` prereleases and an unqualified stable version. The rest of P7-01 retains its scheduled position. The exception carries no game launch authority.
+
+The owner refined the early scope to put the VoidRelay version directly to the right of the original game version, using its runtime font, size and color. Leave the vanilla text intact and use its menu layout and resolution scaling. Show the suffix only after the title menu has fully loaded. Exclude intro, loading, pause and gameplay. Game operation remains limited to the P7-01 test authorization.

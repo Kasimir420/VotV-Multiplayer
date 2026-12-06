@@ -10,7 +10,7 @@
 | `0.1.0-rc.1` | Release Candidate |
 | `0.1.0` | Stable |
 
-Static inspection of the official target's `/Game/umg/interfaces/ui_menu` export found the `screenSwi` switcher with separate intro/loading and menu panels and the Blueprint's checks of `GetCurrentLevelName` against `menu`. The shipped UE4SS Lua component checks that same level before adding one hit-test-invisible text block to the `screen` menu panel. The text belongs to that menu's widget tree lifetime. The native bootstrap must accept the game's executable, base pak and loader and expose the matching build-specific entry point before the script can attach it. The package uses the already-qualified UE4SS v4.0.0 runtime. It includes no copied game assets.
+Static inspection of the official target's `/Game/umg/interfaces/ui_menu` export found the vanilla `txt_version` inside `HorizontalBox_122`. The script waits for the `menu` level, the active title panel, the end of the `canvas_begin` fade and populated vanilla text. It appends a hit-test-invisible sibling that copies the original font and color, while leaving the original TextBlock intact. Both labels share the same horizontal layout, scaling and lifetime. The native bootstrap must accept the game's executable, base pak and loader and expose the matching build-specific entry point before the script can attach it. The package uses the already-qualified UE4SS v4.0.0 runtime. It includes no copied game assets.
 
 ## Owner test
 

@@ -79,7 +79,7 @@ Gate: repeated save/reload and failure injection with disposable copies; no test
 ## P7 — Multiplayer UX and administration (8%)
 Expected outcome: usable vanilla-style multiplayer interface with controlled host settings.
 - P7-01 Main/host/join menu, player list, ping/status, errors and diagnostics. Acceptance: end-to-end host/join workflow, no vanilla screen redesign, usable ordinary controls.
-  - Owner-approved early slice during P1-01: an always-visible, non-interactive VoidRelay build version and development status at the upper left of the title menu. Verify generated build metadata, title-menu layout and exclusion from pause and gameplay. The remaining P7-01 work stays in P7.
+  - Owner-approved early slice during P1-01: a non-interactive, build-derived VoidRelay version and status immediately to the right of the unmodified vanilla version, using the same style and layout. Verify scaling, title and settings navigation and exclusion from intro, loading, pause and gameplay. The remaining P7-01 work stays in P7.
 - P7-02 Per-world settings: player limit, death/respawn, simultaneous device access, communication settings. Acceptance: authorization enforced, persisted, validated and synchronized.
 - P7-03 Roles/permissions: host/admin/mod/player, kick/ban/unban, backup/restore access. Acceptance: permitted actions succeed, forbidden actions fail, limit cannot exceed eight; no cheat commands.
 - P7-04 Compatibility warnings and localization-ready text. Acceptance: clear error/warning UI, no misleading success notices. English first; German/Russian localization is desirable and subject to review.
