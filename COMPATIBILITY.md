@@ -1,7 +1,7 @@
 # Compatibility
 
 ## Game version
-0.10.0_2 is the sole initial target. The [P0-02 static inventory](docs/P0-02-TARGET-INVENTORY.md) records the local executable and pak identities, observed package changes, and per-system adapter requirements. The official download matches the inventoried launcher, shipping executable and base pak. The owner confirmed vanilla startup and a new-world load. VoidRelay loader compatibility and multiplayer behavior remain pending. Identify the supported loader and exact dependency versions during P0.
+0.10.0_2 is the sole initial target. The [P0-02 static inventory](docs/P0-02-TARGET-INVENTORY.md) records the local executable and pak identities, observed package changes, and per-system adapter requirements. The official download matches the inventoried launcher, shipping executable and base pak. The owner confirmed vanilla startup and a new-world load. The Windows-x64 P0-03 bootstrap has verified startup and process-exit teardown with the minimal pinned UE4SS v4.0.0 configuration. Multiplayer behavior remains untested. Identify the supported loader and exact dependency versions during P0.
 
 ## Upstream
 [Multivoid by VOTV-MP](https://github.com/VOTV-MP/Multivoid) is the planned initial foundation. Exact revision, licenses, compatible subsystems and porting effort must be verified and documented before reuse. Preserve required copyright and license notices. No upstream ownership or endorsement claimed.
