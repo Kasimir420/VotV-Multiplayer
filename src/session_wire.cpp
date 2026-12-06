@@ -68,7 +68,7 @@ OfferFrame EncodeOffer(const Offer& offer) noexcept {
 
 std::optional<Offer> DecodeOffer(const OfferFrame& frame) noexcept {
     if (!std::equal(offerMagic.begin(), offerMagic.end(), frame.begin())
-        || frame[4] > static_cast<std::uint8_t>(Refusal::WrongLobby)) return std::nullopt;
+        || frame[4] > static_cast<std::uint8_t>(Refusal::PeerAlreadySeated)) return std::nullopt;
     Offer offer{static_cast<Refusal>(frame[4]), frame[5], {}};
     std::copy_n(frame.begin() + 6, offer.reconnect.size(), offer.reconnect.begin());
     if (offer.refusal == Refusal::None) {

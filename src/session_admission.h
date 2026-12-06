@@ -32,6 +32,8 @@ enum class Refusal : std::uint8_t {
     DeliveryFailed = 8,
     HostUnavailable = 9,
     WrongLobby = 10,
+    Unauthenticated = 11,
+    PeerAlreadySeated = 12,
 };
 
 // Each transport supplies the same host state. The local host occupies one slot.

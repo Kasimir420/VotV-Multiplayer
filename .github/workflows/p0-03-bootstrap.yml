@@ -31,6 +31,9 @@ jobs:
         run: cmake --build build --config Release
       - name: Run offline tests
         run: ctest --test-dir build -C Release --output-on-failure --verbose
+      - name: Verify mutual TLS on loopback
+        shell: pwsh
+        run: ./tests/Test-AuthenticatedLoopback.ps1
       - name: Package bootstrap and SHA-256
         shell: pwsh
         run: |

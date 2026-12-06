@@ -5,6 +5,12 @@
 namespace {
 using namespace voidrelay::session;
 
+AuthenticatedPeer FixturePeer(Channel channel, std::uint8_t identity) {
+    SessionId key{};
+    key.front() = identity;
+    return {channel, key};
+}
+
 bool CheckSeats() {
     auto host = HostSession::Create(8);
     if (!host) return false;
@@ -13,18 +19,26 @@ bool CheckSeats() {
     const auto now = Clock::time_point{};
     const auto ack = [](const Offer&) { return true; };
     const auto fail = [](const Offer&) { return false; };
+    const auto primary = FixturePeer(10, 10);
+    const auto resumedPeer = FixturePeer(30, 10);
     const auto add = [&](Channel channel, bool approved, const SessionId& reconnect = {}) {
-        return host->Join(correct, channel, approved, reconnect, now, {}, ack);
+        const auto identity = reconnect == SessionId{} ? static_cast<std::uint8_t>(channel) : 10;
+        return host->Join(correct, FixturePeer(channel, static_cast<std::uint8_t>(identity)),
+                          approved, reconnect, now, {}, ack);
     };
-    if (host->Join(wrongGame, 10, true, {}, now, {}, ack).offer.refusal != Refusal::UnsupportedGame
+    if (host->Join(correct, {10, {}}, true, {}, now, {}, ack).offer.refusal != Refusal::Unauthenticated
+        || host->Join(wrongGame, primary, true, {}, now, {}, ack).offer.refusal != Refusal::UnsupportedGame
         || add(10, false).offer.refusal != Refusal::HostRefused
-        || host->Join(correct, 10, true, {}, now, {}, fail).offer.refusal != Refusal::DeliveryFailed) {
+        || host->Join(correct, primary, true, {}, now, {}, fail).offer.refusal != Refusal::DeliveryFailed) {
         return false;
     }
 
     const auto first = add(10, true);
     if (first.offer.refusal != Refusal::None || first.offer.slot != 1
-        || first.offer.reconnect == SessionId{} || add(10, true).offer.refusal != Refusal::ChannelInUse) {
+        || first.offer.reconnect == SessionId{} || add(10, true).offer.refusal != Refusal::ChannelInUse
+        || host->Join(correct, resumedPeer, true, {}, now, {}, ack).offer.refusal != Refusal::PeerAlreadySeated
+        || host->Join(correct, FixturePeer(30, 30), true, first.offer.reconnect, now, {}, ack).offer.refusal
+            != Refusal::InvalidReconnect) {
         return false;
     }
     for (unsigned slot = 2; slot < maximumPlayers; ++slot) {
@@ -33,7 +47,8 @@ bool CheckSeats() {
     }
     if (add(30, true).offer.refusal != Refusal::Full
         || add(30, false, first.offer.reconnect).offer.refusal != Refusal::HostRefused
-        || host->Join(correct, 30, true, first.offer.reconnect, now, {}, fail).offer.refusal != Refusal::DeliveryFailed) {
+        || host->Join(correct, resumedPeer, true, first.offer.reconnect, now, {}, fail).offer.refusal
+            != Refusal::DeliveryFailed) {
         return false;
     }
     const auto replaced = add(30, true, first.offer.reconnect);
@@ -50,17 +65,19 @@ bool CheckSeats() {
         return false;
     }
     host->Disconnect(32, now);
-    const auto expired = host->Join(correct, 33, true, resumed.offer.reconnect, now + reconnectWindow, {}, ack);
+    const auto expired = host->Join(correct, FixturePeer(33, 10), true, resumed.offer.reconnect,
+                                    now + reconnectWindow, {}, ack);
     if (expired.offer.refusal != Refusal::InvalidReconnect
-        || host->Join(correct, 33, true, first.offer.reconnect, now + reconnectWindow, {}, ack).offer.refusal
+        || host->Join(correct, FixturePeer(33, 10), true, first.offer.reconnect,
+                      now + reconnectWindow, {}, ack).offer.refusal
             != Refusal::InvalidReconnect) {
         return false;
     }
-    const auto fresh = host->Join(correct, 33, true, {}, now + reconnectWindow, {}, ack);
+    const auto fresh = host->Join(correct, FixturePeer(33, 33), true, {}, now + reconnectWindow, {}, ack);
     if (fresh.offer.refusal != Refusal::None || fresh.offer.slot != 1) return false;
     host->Leave(33);
-    return host->Join(correct, 34, true, fresh.offer.reconnect, now + reconnectWindow, {}, ack).offer.refusal
-        == Refusal::InvalidReconnect;
+    return host->Join(correct, FixturePeer(34, 33), true, fresh.offer.reconnect,
+                      now + reconnectWindow, {}, ack).offer.refusal == Refusal::InvalidReconnect;
 }
 }  // namespace
 
@@ -69,5 +86,5 @@ int main() {
         std::cerr << "Seat allocation or reconnect regression\n";
         return 1;
     }
-    std::cout << "Admission, failed delivery, eight-player cap, reconnect rotation and expiry passed.\n";
+    std::cout << "Peer identity, admission, delivery rollback, capacity, reconnect rotation and expiry passed.\n";
 }

@@ -65,7 +65,7 @@ struct Exchange {
 };
 
 Exchange JoinOverLoopback(HostSession& host, SOCKET listener, const sockaddr_in& endpoint,
-    const wire::JoinFrame& frame, Channel channel, bool approved, bool acknowledge = true) {
+    const wire::JoinFrame& frame, const AuthenticatedPeer& peer, bool approved, bool acknowledge = true) {
     Exchange exchange;
     const Socket client(socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
     if (client.value == INVALID_SOCKET || !SetTimeouts(client.value)
@@ -81,7 +81,7 @@ Exchange JoinOverLoopback(HostSession& host, SOCKET listener, const sockaddr_in&
         const auto join = wire::DecodeJoin(incoming);
         if (!join) return;
         const auto now = Clock::now();
-        exchange.host = host.Join(join->request, channel, approved, join->reconnect, now, join->lobby,
+        exchange.host = host.Join(join->request, peer, approved, join->reconnect, now, join->lobby,
             [&](const Offer& offer) {
                 SessionId receipt{};
                 return Send(accepted.value, wire::EncodeOffer(offer))
@@ -129,7 +129,11 @@ bool TestRoutes() {
                           std::string_view game = targetGame) {
         const auto frame = wire::EncodeJoin({{protocol, game, host->Id()}, lobby, credential});
         if (!frame) return Exchange{};
-        return JoinOverLoopback(*host, listener.value, endpoint, *frame, channel, approved, ack);
+        // This fixture supplies identity separately from the socket bytes. TLS
+        // and certificate validation have a separate qualification test.
+        SessionId identity{};
+        identity.front() = credential == SessionId{} ? static_cast<std::uint8_t>(channel) : std::uint8_t{1};
+        return JoinOverLoopback(*host, listener.value, endpoint, *frame, {channel, identity}, approved, ack);
     };
     const auto denied = [](const Exchange& response, Refusal expected) {
         return response.received && response.received->refusal == expected && !response.confirmed;

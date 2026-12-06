@@ -33,27 +33,33 @@ void HostSession::Expire(Clock::time_point now) noexcept {
     }
 }
 
-SeatResult HostSession::Join(const JoinRequest& request, Channel channel,
+SeatResult HostSession::Join(const JoinRequest& request, const AuthenticatedPeer& peer,
     bool hostApproved, const SessionId& reconnect, Clock::time_point now,
     const SessionId& lobby,
     const std::function<bool(const Offer&)>& acknowledge) {
+    if (peer.channel == 0 || peer.identity == SessionId{}) return Refuse(Refusal::Unauthenticated);
     Expire(now);
     const auto active = [](const Seat& seat) { return seat.reconnect != SessionId{}; };
     const bool resuming = reconnect != SessionId{};
     const auto prior = resuming ? std::find_if(seats_.begin(), seats_.end(), [&](const Seat& seat) {
-        return active(seat) && SameCredential(seat.reconnect, reconnect);
+        return active(seat) && seat.identity == peer.identity && SameCredential(seat.reconnect, reconnect);
     }) : seats_.end();
     const auto occupied = static_cast<unsigned>(std::count_if(seats_.begin(), seats_.end(), active));
     const auto checked = policy_.Check(request, hostApproved, occupied - (prior != seats_.end()));
     if (checked != Refusal::None) return Refuse(checked);
     if (lobby != SessionId{} && lobby != lobby_) return Refuse(Refusal::WrongLobby);
 
-    if (channel == 0 || std::any_of(seats_.begin(), seats_.end(), [&](const Seat& seat) {
-        return seat.channel == channel;
+    if (std::any_of(seats_.begin(), seats_.end(), [&](const Seat& seat) {
+        return seat.channel == peer.channel;
     })) {
         return Refuse(Refusal::ChannelInUse);
     }
     if (resuming && prior == seats_.end()) return Refuse(Refusal::InvalidReconnect);
+    if (!resuming && std::any_of(seats_.begin(), seats_.end(), [&](const Seat& seat) {
+        return active(seat) && seat.identity == peer.identity;
+    })) {
+        return Refuse(Refusal::PeerAlreadySeated);
+    }
 
     const auto seat = resuming ? prior : std::find_if_not(seats_.begin(), seats_.end(), active);
     if (seat == seats_.end()) return Refuse(Refusal::Full);
@@ -64,7 +70,7 @@ SeatResult HostSession::Join(const JoinRequest& request, Channel channel,
     if (!acknowledge || !acknowledge(offer)) return Refuse(Refusal::DeliveryFailed);
 
     const auto superseded = seat->channel;
-    *seat = Seat{channel, *credential, {}};
+    *seat = Seat{peer.channel, peer.identity, *credential, {}};
     return {offer, superseded};
 }
 

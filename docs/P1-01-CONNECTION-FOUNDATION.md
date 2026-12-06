@@ -22,7 +22,7 @@ The reference transport promotes a pending peer in `session_status.cpp` before t
 
 ## Seat transactions and loopback
 
-The host event loop owns one table of seven guest slots. Both routes carry the session ID and go through the same checks. A selected-lobby join also carries the host-issued lobby ID. A new or resumed seat is committed only after the client acknowledges the offer. An unacknowledged offer leaves a previously admitted channel in place. Successful reconnect replaces the channel and rotates the 256-bit credential. An explicit leave frees the slot immediately. An interrupted, previously admitted connection retains a 30-second reconnect window, then releases the slot. The channel handle is assigned by the transport, while persistent player identities remain in P2.
+The host event loop owns one table of seven guest slots. Both routes carry the session ID and go through the same checks. A selected-lobby join also carries the host-issued lobby ID. A new or resumed seat is committed only after the client acknowledges the offer. An unacknowledged offer leaves a previously admitted channel in place. Successful reconnect replaces the channel and rotates the 256-bit credential. An explicit leave frees the slot immediately. An interrupted, previously admitted connection retains a 30-second reconnect window, then releases the slot. The transport must supply the authenticated peer identity and channel handle independently of the untrusted Join frame. Reconnect requires the existing seat's peer identity in addition to the credential. Persistent player identities remain in P2.
 
 The loopback fixture binds solely to IPv4 `127.0.0.1` on an ephemeral port. It exchanges versioned binary frames, checks both routes against the same table and exercises refusal and acknowledgment across real sockets. Credentials in that fixture exist only inside the local test. A production transport must encrypt the exchange, authenticate the intended host, assign unique channel handles and separate the client's offered seat from a confirmed admission. The fixture's selected lobby is a local listing and does not provide production discovery.
 
@@ -40,5 +40,24 @@ The loopback fixture binds solely to IPv4 `127.0.0.1` on an ephemeral port. It e
 ## Production and game gates
 
 The pinned GNS headers distinguish strong IP authentication from unauthenticated connection modes. Upstream additionally uses its own peer identity layer and external master/rendezvous integration. No third-party implementation or service has been imported into VoidRelay. Before enabling production paths, qualify the exact transport build and identity flow, record distribution notices, and select an approved discovery source. Keep authentication, host approval and the hard cap independent of the chosen route. After integration, provide the owner an isolated test artifact and procedure for host/client acceptance. A P1 launch or game operation requires explicit approval. The full phase requires a repeatable, real two-player join/leave/rejoin session.
+
+### Authentication reuse review
+
+| Candidate at the audited pin | Evidence and disposition |
+| --- | --- |
+| Multivoid direct and selected-lobby flow | `coop/session/session_join.cpp` uses a host identity for an identity-bearing invite or lobby selection and retains the direct-address entry point. Keep the two entry points and resolve them into one host-authoritative admission path (D05 and D15). Discovery metadata by itself supplies no proof of the connected peer. |
+| Pending state and peer proof | `coop/net/peer_admission.cpp` separates pending peers and uses fresh signed challenges. Its transcript binds direction, protocol, both durable keys and challenge values. Keep those validation properties. The raw-address route can continue without an independently advertised host identity. Its proof identifies the key held by the responder in that case, without establishing it as the intended host. Exclude that fallback and the existing promotion/supersession order from any reuse. |
+| GNS identity binding | Multivoid's `coop/net/peer_identity.cpp` installs the durable key as a generic identity through `ResetIdentity`. It documents the independent ephemeral GNS transport key and unsigned certificate. The signed challenge reviewed above does not include that transport key or a channel-binding value. These sources alone do not qualify the connection for sending VoidRelay reconnect credentials. Keep GNS as a candidate and require evidence of a trusted binding to the encrypted channel before enabling it. |
+| Lobby discovery, P2P signaling and relay | `coop/net/session_start.cpp` can select an upstream signaling endpoint by default. Keep all external routes disabled until their operating service, identity provenance and artifact notices have been explicitly cleared. |
+
+This review uses Multivoid `d80b31f5c0e8340ad24500ff5a11896a0bfafa29` and GNS `fa489fd2cb0fc86ef2503e330935d3eb03a6a064`. No source code or dependency was imported. No game-facing ABI evidence is inferred from this review.
+
+### Mutual TLS qualification fixture
+
+Run `pwsh -NoLogo -NoProfile -File tests/Test-AuthenticatedLoopback.ps1`. The test uses Windows Schannel through PowerShell's .NET runtime, with a private per-test trust root, exact SHA-256 leaf certificate pins, host-name verification, required client authentication and an application protocol identifier. It serves only a loopback address. Certificates and temporary keys are generated for the test and never added to Windows trust stores; certificate downloads are disabled.
+
+The local run passed: the intended pair exchanged the probe; the wrong host and wrong client signed by the same test CA, an untrusted chain even with a matching leaf pin, a missing client certificate, the wrong host name and the wrong application protocol all stopped before application exchange. Schannel initially rejected generated ephemeral keys. The fixture was corrected to use disposable key containers without persisting keys or changing certificate policy.
+
+This demonstrates one authenticated encrypted channel on the tested Windows TLS stack. It does not qualify GNS, the game's production transport adapter, or a lobby directory. The native seat harness separately verifies that an empty authenticated identity, a duplicate fresh join for the same identity and a reconnect token presented by another identity are refused. P1-01-D01 stays open.
 
 No P1 phase weight is credited until its gate passes. The measured P0 vanilla baseline is a comparison reference, with performance thresholds and duration for P1 qualification remaining subject to the existing owner review rules.
