@@ -15,7 +15,6 @@ public static class VoidRelayLobbyDirectory
     private const int EntrySize = 70;
     private const int Capacity = 128;
     private const string Prefix = "VoidRelay-Lobbies-";
-    private const PipeOptions Options = PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly;
     private const byte Publish = 1;
     private const byte Resolve = 2;
     private const byte Remove = 3;
@@ -119,8 +118,12 @@ public static class VoidRelayLobbyDirectory
     private static async Task<byte[]> Request(string instance, byte operation, byte[] body, bool expectEntry)
     {
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-        using var connection = new NamedPipeClientStream(".", PipeName(instance), PipeDirection.InOut, Options);
+        using var connection = new NamedPipeClientStream(".", PipeName(instance), PipeDirection.InOut,
+            PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
         await connection.ConnectAsync(stop.Token);
+        using WindowsIdentity caller = WindowsIdentity.GetCurrent();
+        var owner = (SecurityIdentifier)connection.GetAccessControl().GetOwner(typeof(SecurityIdentifier));
+        if (owner != caller.User) throw new UnauthorizedAccessException("Unexpected local directory owner.");
         await connection.WriteAsync(new byte[] { operation }, stop.Token);
         await connection.WriteAsync(body, stop.Token);
         byte[] status = new byte[1];

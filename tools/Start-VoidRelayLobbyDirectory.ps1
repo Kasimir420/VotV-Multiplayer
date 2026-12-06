@@ -11,13 +11,23 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-Add-Type -Path (Join-Path $PSScriptRoot 'VoidRelayLobbyDirectory.cs')
+if (-not ('VoidRelayLobbyDirectory' -as [type])) {
+    Add-Type -Path (Join-Path $PSScriptRoot 'VoidRelayLobbyDirectory.cs')
+}
 switch ($Operation) {
     'Serve' {
         Write-Output "VoidRelay directory '$Instance' is listening on a current-user local named pipe."
-        [VoidRelayLobbyDirectory]::Serve(
-            $Instance, [TimeSpan]::FromSeconds(30), [System.Threading.CancellationToken]::None
-        ).GetAwaiter().GetResult()
+        $stop = [System.Threading.CancellationTokenSource]::new()
+        $server = [VoidRelayLobbyDirectory]::Serve($Instance, [TimeSpan]::FromSeconds(30), $stop.Token)
+        try {
+            while (-not $server.IsCompleted) {
+                Start-Sleep -Milliseconds 100
+            }
+            $server.GetAwaiter().GetResult()
+        } finally {
+            $stop.Cancel()
+            $stop.Dispose()
+        }
     }
     'Publish' {
         $entry = [VoidRelayLobbyDirectory]::Entry($Lobby, $Session, $Address.GetAddressBytes(), $Port)

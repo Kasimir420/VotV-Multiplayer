@@ -38,6 +38,7 @@ jobs:
         run: ./tests/Test-AuthenticatedLoopback.ps1 -NativeDll build/Release/main.dll
       - name: Verify the local lobby directory
         shell: pwsh
+        timeout-minutes: 2
         run: ./tests/Test-LobbyDirectory.ps1
       - name: Package bootstrap and SHA-256
         shell: pwsh
