@@ -7,6 +7,8 @@ param(
     [string] $Profile,
     [string] $GameRoot,
     [string] $PrivateHostAddress,
+    [string] $PublicHostAddress,
+    [string] $GuestPublicAddress,
     [ValidateRange(1,65535)]
     [int] $Port = 32260
 )
@@ -18,7 +20,9 @@ if ($Operation -eq 'Pair') {
     [VoidRelayPairing]::Generate(
         $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Profile),
         $PrivateHostAddress,
-        $Port
+        $Port,
+        $PublicHostAddress,
+        $GuestPublicAddress
     )
     Write-Output 'Created independent host and guest pairing profiles. Share only the guest folder privately.'
     return

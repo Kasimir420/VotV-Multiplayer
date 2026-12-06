@@ -22,6 +22,7 @@ public static class SessionControllerLoopback
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
         try
         {
+            VerifyInternetProfiles(dll, fixture);
             var reservation = new TcpListener(IPAddress.Loopback, 0);
             reservation.Start();
             int port = ((IPEndPoint)reservation.LocalEndpoint).Port;
@@ -57,6 +58,40 @@ public static class SessionControllerLoopback
             if (Directory.Exists(fixture)) Directory.Delete(fixture, true);
         }
         Console.WriteLine("Paired profiles, menu mailbox, native host and direct/lobby reconnect passed over loopback.");
+    }
+
+    private static void VerifyInternetProfiles(string dll, string fixture)
+    {
+        const string bind = "192.168.10.25";
+        const string destination = "93.184.216.34";
+        const string source = "1.1.1.1";
+        const int port = 32260;
+        string pair = Path.Combine(fixture, "internet-pair");
+        VoidRelayPairing.Generate(pair, bind, port, destination, source);
+        string host = Path.Combine(pair, "host");
+        string guest = Path.Combine(pair, "guest");
+        string hostRoute = Path.Combine(host, "route.txt");
+        string guestRoute = Path.Combine(guest, "route.txt");
+        if (File.ReadAllLines(hostRoute)[1] != bind || File.ReadAllLines(hostRoute)[4] != source
+            || File.ReadAllLines(guestRoute)[1] != destination || File.ReadAllLines(guestRoute)[4] != "")
+            throw new InvalidOperationException("Internet pairing confused local, WAN or source addresses.");
+        using (var hostProfile = new VoidRelaySessionController(dll, host)) { }
+        using (var guestProfile = new VoidRelaySessionController(dll, guest)) { }
+        foreach (string address in new[] { "100.64.0.1", "100.127.255.254", "192.168.1.2", "127.0.0.1",
+                                           "169.254.1.2", "192.0.2.1", "198.18.0.1", "203.0.113.1",
+                                           "224.0.0.1", "240.0.0.1", "::ffff:93.184.216.34" })
+        {
+            if (VoidRelaySessionController.PublicAddress(IPAddress.Parse(address)))
+                throw new InvalidOperationException("An unsuitable Internet destination passed route validation.");
+        }
+        File.WriteAllLines(guestRoute, new[] { "guest", destination, port.ToString() });
+        try
+        {
+            using var invalid = new VoidRelaySessionController(dll, guest);
+            throw new InvalidOperationException("A legacy profile accepted a public route without the opt-in.");
+        }
+        catch (InvalidDataException) { }
+        Console.WriteLine("Opt-in Internet profiles, bind/destination split and special-use IPv4 rejection passed without dialing.");
     }
 
     private static async Task Action(string mailbox, string action, CancellationToken stop)

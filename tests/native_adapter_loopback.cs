@@ -21,6 +21,9 @@ public static partial class AuthenticatedLoopback
     [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
     private delegate IntPtr Dial(IntPtr socket, IntPtr local, IntPtr root, byte[] pinnedHost,
         [MarshalAs(UnmanagedType.LPWStr)] string name, byte[] request, [Out] byte[] response);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+    private delegate IntPtr DialRoute(IntPtr socket, IntPtr local, IntPtr root, byte[] pinnedHost,
+        [MarshalAs(UnmanagedType.LPWStr)] string name, int lobby, byte[] reconnect, [Out] byte[] response);
 
     public static void RunNative(string library)
     {
@@ -38,7 +41,9 @@ public static partial class AuthenticatedLoopback
         var destroy = Export<Destroy>(dll, "vr_p1_destroy");
         var closeLink = Export<Destroy>(dll, "vr_p1_close_link");
         var accept = Export<Accept>(dll, "vr_p1_accept");
+        var acceptDirect = Export<Accept>(dll, "vr_p1_accept_direct");
         var dial = Export<Dial>(dll, "vr_p1_connect");
+        var dialRoute = Export<DialRoute>(dll, "vr_p1_connect_route");
         using X509Certificate2 ca = CreateCa("VoidRelay native loopback CA");
         using X509Certificate2 hostCert = Issue(ca, true);
         using X509Certificate2 clientCert = Issue(ca, false);
@@ -55,7 +60,8 @@ public static partial class AuthenticatedLoopback
 
         (bool, byte[], ulong) Exchange(ulong channel, byte[] lobbyId, byte[] reconnect,
             X509Certificate2 presentedClient, X509Certificate2 pinnedClient, X509Certificate2 pinnedHost,
-            int approved, X509Certificate2 clientTrust = null, string hostName = HostName, byte protocol = 1)
+            int approved, X509Certificate2 clientTrust = null, string hostName = HostName, byte protocol = 1,
+            bool directOnly = false, int? lookup = null)
         {
             byte[] request = new byte[120];
             Array.Copy(Probe, request, 4);
@@ -86,7 +92,8 @@ public static partial class AuthenticatedLoopback
                 var server = Task.Run(() =>
                 {
                     using TcpClient peer = listener.AcceptTcpClient();
-                    IntPtr link = accept(host, peer.Client.Handle, channel, approved, hostCert.Handle,
+                    var acceptMode = directOnly ? acceptDirect : accept;
+                    IntPtr link = acceptMode(host, peer.Client.Handle, channel, approved, hostCert.Handle,
                         ca.Handle, pinnedClient.GetCertHash(HashAlgorithmName.SHA256), out ulong superseded);
                     if (link != IntPtr.Zero) closeLink(link);
                     return (link != IntPtr.Zero, superseded);
@@ -94,9 +101,12 @@ public static partial class AuthenticatedLoopback
                 using (var peer = new TcpClient(AddressFamily.InterNetwork))
                 {
                     peer.Connect(endpoint.Address, endpoint.Port);
-                    IntPtr link = dial(peer.Client.Handle, presentedClient?.Handle ?? IntPtr.Zero,
-                        (clientTrust ?? ca).Handle, pinnedHost.GetCertHash(HashAlgorithmName.SHA256),
-                        hostName, request, response);
+                    IntPtr local = presentedClient?.Handle ?? IntPtr.Zero;
+                    IntPtr root = (clientTrust ?? ca).Handle;
+                    byte[] pin = pinnedHost.GetCertHash(HashAlgorithmName.SHA256);
+                    IntPtr link = lookup.HasValue
+                        ? dialRoute(peer.Client.Handle, local, root, pin, hostName, lookup.Value, reconnect, response)
+                        : dial(peer.Client.Handle, local, root, pin, hostName, request, response);
                     if (link != IntPtr.Zero) closeLink(link);
                     peer.Close();
                     var result = server.GetAwaiter().GetResult();
@@ -126,7 +136,12 @@ public static partial class AuthenticatedLoopback
             var denied = Exchange(1, lobby, empty, clientCert, clientCert, hostCert, 0);
             if (denied.Item1 || denied.Item2[4] != 4)
                 throw new InvalidOperationException("Native lobby join did not respect host refusal.");
-            var direct = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1);
+            var noLobby = Exchange(1, lobby, empty, clientCert, clientCert, hostCert, 1, directOnly: true);
+            var noListing = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1,
+                directOnly: true, lookup: 1);
+            if (noLobby.Item1 || noLobby.Item2[4] != 10 || noListing.Item1 || noListing.Item2[0] != 0)
+                throw new InvalidOperationException("The Internet-direct listener provided lobby access.");
+            var direct = Exchange(1, empty, empty, clientCert, clientCert, hostCert, 1, directOnly: true, lookup: 0);
             if (!direct.Item1 || direct.Item2[5] != 1)
                 throw new InvalidOperationException("Native authenticated direct join failed.");
             var token = new byte[32];
@@ -147,7 +162,7 @@ public static partial class AuthenticatedLoopback
             var resumed = Exchange(8, lobby, token, clientCert, clientCert, hostCert, 1);
             if (!resumed.Item1 || resumed.Item2[5] != 1 || resumed.Item3 != 1)
                 throw new InvalidOperationException("Native lobby reconnect did not supersede the direct channel.");
-            Console.WriteLine("Native DLL mutual TLS, pin/chain/name refusal, direct join, directory-resolved lobby, capacity and reconnect passed.");
+            Console.WriteLine("Native DLL mutual TLS, Internet-direct lobby exclusion, directory-resolved LAN lobby, capacity and reconnect passed.");
         }
         finally
         {

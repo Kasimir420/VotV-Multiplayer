@@ -23,12 +23,13 @@ bool JoinFrameOnWire(NativeTls& tls, const wire::JoinFrame& frame, wire::OfferFr
     return true;
 }
 
-bool ReadJoin(NativeTls& tls, const HostSession& host, wire::JoinFrame& frame) {
+bool ReadJoin(NativeTls& tls, const HostSession& host, wire::JoinFrame& frame, bool allowLobby) {
     std::array<std::uint8_t, 4> prefix{};
     if (!tls.Read(prefix)) return false;
     if (prefix == directoryQuery) {
         // This lookup is available only inside the same pinned TLS channel as Join.
-        return tls.Write(host.Id()) && tls.Write(host.LobbyId()) && tls.Read(frame);
+        const auto lobby = allowLobby ? host.LobbyId() : SessionId{};
+        return tls.Write(host.Id()) && tls.Write(lobby) && tls.Read(frame);
     }
     std::ranges::copy(prefix, frame.begin());
     return tls.Read(std::span(frame).subspan(prefix.size()));
@@ -68,18 +69,23 @@ extern "C" __declspec(dllexport) void vr_p1_disconnect(HostSession* host, Channe
     else host->Disconnect(channel, Clock::now());
 }
 
-extern "C" __declspec(dllexport) NativeTls* vr_p1_accept(HostSession* host, SOCKET socket,
+namespace {
+NativeTls* AcceptRoute(HostSession* host, SOCKET socket,
     Channel channel, int approved, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
-    const SessionId* expectedClient, Channel* superseded) noexcept {
+    const SessionId* expectedClient, Channel* superseded, bool allowLobby) noexcept {
     try {
         if (!host || !expectedClient || !superseded || channel == 0) return nullptr;
         *superseded = 0;
         auto tls = std::make_unique<NativeTls>(socket);
         if (!tls->Authenticate(true, local, root, *expectedClient, nullptr)) return nullptr;
         wire::JoinFrame frame{};
-        if (!ReadJoin(*tls, *host, frame)) return nullptr;
+        if (!ReadJoin(*tls, *host, frame, allowLobby)) return nullptr;
         const auto join = wire::DecodeJoin(frame);
         if (!join) return nullptr;
+        if (!allowLobby && join->lobby != SessionId{}) {
+            static_cast<void>(tls->Write(wire::EncodeOffer({Refusal::WrongLobby})));
+            return nullptr;
+        }
         const auto result = host->Join(join->request, {channel, tls->Peer()}, approved != 0,
             join->reconnect, Clock::now(), join->lobby, [&](const Offer& offer) {
                 SessionId receipt{};
@@ -97,6 +103,19 @@ extern "C" __declspec(dllexport) NativeTls* vr_p1_accept(HostSession* host, SOCK
     } catch (...) {
         return nullptr;
     }
+}
+}  // namespace
+
+extern "C" __declspec(dllexport) NativeTls* vr_p1_accept(HostSession* host, SOCKET socket,
+    Channel channel, int approved, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
+    const SessionId* expectedClient, Channel* superseded) noexcept {
+    return AcceptRoute(host, socket, channel, approved, local, root, expectedClient, superseded, true);
+}
+
+extern "C" __declspec(dllexport) NativeTls* vr_p1_accept_direct(HostSession* host, SOCKET socket,
+    Channel channel, int approved, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
+    const SessionId* expectedClient, Channel* superseded) noexcept {
+    return AcceptRoute(host, socket, channel, approved, local, root, expectedClient, superseded, false);
 }
 
 extern "C" __declspec(dllexport) NativeTls* vr_p1_connect(SOCKET socket, PCCERT_CONTEXT local,
@@ -126,7 +145,7 @@ extern "C" __declspec(dllexport) NativeTls* vr_p1_connect_route(SOCKET socket, P
         SessionId selectedLobby{};
         if (!tls->Authenticate(false, local, root, *expectedHost, name) || !tls->Write(directoryQuery)
             || !tls->Read(session) || !tls->Read(selectedLobby)
-            || session == SessionId{} || selectedLobby == SessionId{}) return nullptr;
+            || session == SessionId{} || (lobby && selectedLobby == SessionId{})) return nullptr;
         const auto frame = wire::EncodeJoin({{protocolVersion, targetGame, session},
             lobby ? selectedLobby : SessionId{}, *reconnect});
         if (!frame || !JoinFrameOnWire(*tls, *frame, *response)) return nullptr;

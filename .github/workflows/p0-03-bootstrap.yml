@@ -16,6 +16,7 @@ on:
       - 'tools/VoidRelaySessionController.cs'
       - 'tools/VoidRelayPairing.cs'
       - 'docs/P1-01-OWNER-TEST.md'
+      - 'docs/P1-01-INTERNET-TEST.md'
       - 'docs/P0-03-OWNER-TEST.md'
       - 'docs/P7-01-TITLE-VERSION.md'
   workflow_dispatch:
@@ -67,7 +68,7 @@ jobs:
           $controller = Join-Path $stage 'p1-controller'
           New-Item -ItemType Directory -Path $controller | Out-Null
           Copy-Item tools/Start-VoidRelayP1Controller.ps1, tools/VoidRelaySessionController.cs, tools/VoidRelayPairing.cs $controller
-          Copy-Item docs/P1-01-OWNER-TEST.md $stage
+          Copy-Item docs/P1-01-OWNER-TEST.md, docs/P1-01-INTERNET-TEST.md $stage
           $version = (Get-Content -LiteralPath build/generated/version.txt -Raw).Trim()
           $name = "VoidRelay-$version-windows-x64.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath "artifacts/$name"

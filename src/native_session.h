@@ -26,6 +26,9 @@ VOIDRELAY_P1_API void vr_p1_disconnect(voidrelay::session::HostSession* host, vo
 VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_accept(voidrelay::session::HostSession* host, SOCKET socket,
     voidrelay::session::Channel channel, int approved, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
     const voidrelay::session::SessionId* expectedClient, voidrelay::session::Channel* superseded) noexcept;
+VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_accept_direct(voidrelay::session::HostSession* host, SOCKET socket,
+    voidrelay::session::Channel channel, int approved, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
+    const voidrelay::session::SessionId* expectedClient, voidrelay::session::Channel* superseded) noexcept;
 VOIDRELAY_P1_API voidrelay::session::NativeTls* vr_p1_connect(SOCKET socket, PCCERT_CONTEXT local, PCCERT_CONTEXT root,
     const voidrelay::session::SessionId* expectedHost, const wchar_t* name,
     const voidrelay::session::wire::JoinFrame* join, voidrelay::session::wire::OfferFrame* response) noexcept;

@@ -32,6 +32,8 @@ public sealed class VoidRelaySessionController : IDisposable
     private readonly string role;
     private readonly IPAddress address;
     private readonly int port;
+    private readonly bool internet;
+    private readonly IPAddress guestSource;
     private readonly X509Certificate2 local;
     private readonly X509Certificate2 root;
     private readonly byte[] pin;
@@ -40,6 +42,7 @@ public sealed class VoidRelaySessionController : IDisposable
     private readonly Free destroy;
     private readonly Free closeLink;
     private readonly Accept accept;
+    private readonly Accept acceptDirect;
     private readonly Join join;
     private readonly Disconnect disconnect;
     private readonly byte[] reconnect = new byte[32];
@@ -47,11 +50,24 @@ public sealed class VoidRelaySessionController : IDisposable
     public VoidRelaySessionController(string dll, string profile)
     {
         string[] fields = File.ReadAllLines(Path.Combine(profile, "route.txt"));
-        if (fields.Length != 3 || (fields[0] != "host" && fields[0] != "guest")
-            || !IPAddress.TryParse(fields[1], out address) || !PrivateAddress(address)
+        internet = fields.Length == 5 && fields[3] == "internet-direct";
+        if ((fields.Length != 3 && !internet) || (fields[0] != "host" && fields[0] != "guest")
+            || !IPAddress.TryParse(fields[1], out address)
             || !int.TryParse(fields[2], out port) || port < 1 || port > 65535)
-            throw new InvalidDataException("Expected a paired host or guest profile with a private IPv4 route.");
+            throw new InvalidDataException("Expected a paired host or guest profile with an IPv4 route.");
         role = fields[0];
+        bool hosting = role == "host";
+        if (internet)
+        {
+            if ((hosting ? !PrivateAddress(address) || IPAddress.IsLoopback(address) : !PublicAddress(address))
+                || (fields[4].Length != 0 && (!hosting || !IPAddress.TryParse(fields[4], out guestSource)
+                    || !PublicAddress(guestSource))))
+                throw new InvalidDataException("The Internet route does not match the paired bind, destination or source policy.");
+        }
+        else if (!PrivateAddress(address))
+        {
+            throw new InvalidDataException("A public destination requires a generated Internet-direct profile.");
+        }
         library = NativeLibrary.Load(Path.GetFullPath(dll));
         try
         {
@@ -59,6 +75,7 @@ public sealed class VoidRelaySessionController : IDisposable
             destroy = Export<Free>("vr_p1_destroy");
             closeLink = Export<Free>("vr_p1_close_link");
             accept = Export<Accept>("vr_p1_accept");
+            acceptDirect = Export<Accept>("vr_p1_accept_direct");
             join = Export<Join>("vr_p1_connect_route");
             disconnect = Export<Disconnect>("vr_p1_disconnect");
             root = ReadPublic(profile, "root.cer");
@@ -99,6 +116,20 @@ public sealed class VoidRelaySessionController : IDisposable
             || (o[0] == 192 && o[1] == 168);
     }
 
+    internal static bool PublicAddress(IPAddress address)
+    {
+        if (address.AddressFamily != AddressFamily.InterNetwork || PrivateAddress(address)) return false;
+        byte[] o = address.GetAddressBytes();
+        return o[0] != 0 && o[0] < 224
+            && !(o[0] == 100 && o[1] >= 64 && o[1] <= 127)
+            && !(o[0] == 169 && o[1] == 254)
+            && !(o[0] == 192 && ((o[1] == 0 && (o[2] == 0 || o[2] == 2))
+                || (o[1] == 31 && o[2] == 196) || (o[1] == 52 && o[2] == 193)
+                || (o[1] == 88 && o[2] == 99) || (o[1] == 175 && o[2] == 48)))
+            && !(o[0] == 198 && (o[1] == 18 || o[1] == 19 || (o[1] == 51 && o[2] == 100)))
+            && !(o[0] == 203 && o[1] == 0 && o[2] == 113);
+    }
+
     private T Export<T>(string name) where T : Delegate =>
         Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(library, name));
 
@@ -112,8 +143,10 @@ public sealed class VoidRelaySessionController : IDisposable
         if (host == IntPtr.Zero) throw new InvalidOperationException("Could not create the native session.");
         try
         {
+            listener.Server.ExclusiveAddressUse = true;
             listener.Start(8);
-            Console.WriteLine("P1 host listening on " + address + ":" + port + "; pre-approved peer pin required.");
+            Console.WriteLine("P1 host listening on " + address + ":" + port
+                + (internet ? "; Internet direct only" : "") + "; pre-approved peer pin required.");
             ulong channel = 0;
             while (!stop.IsCancellationRequested)
             {
@@ -130,8 +163,16 @@ public sealed class VoidRelaySessionController : IDisposable
                     continue;
                 }
                 TcpClient peer = listener.AcceptTcpClient();
+                if (guestSource != null
+                    && (peer.Client.RemoteEndPoint is not IPEndPoint source || !source.Address.Equals(guestSource)))
+                {
+                    peer.Dispose();
+                    Console.WriteLine("P1 incoming connection outside the configured guest source was refused.");
+                    continue;
+                }
                 channel++;
-                IntPtr link = accept(host, peer.Client.Handle, channel, 1, local.Handle, root.Handle, pin,
+                Accept acceptRoute = internet ? acceptDirect : accept;
+                IntPtr link = acceptRoute(host, peer.Client.Handle, channel, 1, local.Handle, root.Handle, pin,
                     out ulong superseded);
                 if (link == IntPtr.Zero)
                 {
@@ -219,7 +260,7 @@ public sealed class VoidRelaySessionController : IDisposable
                 else if (command != null && work == null)
                 {
                     bool hosting = command == "host" && role == "host";
-                    bool joining = (command == "direct" || command == "lobby") && role == "guest";
+                    bool joining = (command == "direct" || (!internet && command == "lobby")) && role == "guest";
                     if (hosting || joining)
                     {
                         action = CancellationTokenSource.CreateLinkedTokenSource(stop);
