@@ -4,7 +4,7 @@ Updated: 2026-12-06.
 
 - Verified progress toward stable release: **0%**
 - Current phase: P0 — Foundation
-- Current task: P0-03 — Build/bootstrap, offline build check verified, native hosted build in progress
+- Current task: P0-03 — Build/bootstrap, native artifact ready, awaiting owner game tests
 - Confirmed playable build: none
 - Stable release: none
 
@@ -18,7 +18,7 @@ All P0–P9 are OPEN. Use ROADMAP.md weights. Only accepted phase gates count. E
 | --- | --- | --- |
 | P0-01 | PASS | [Pinned-source audit, inventories and check results](docs/P0-01-UPSTREAM-AUDIT.md). Multivoid pin `d80b31f5c0e8340ad24500ff5a11896a0bfafa29`. Verified upstream identity and repository integrity, dependency metadata and source restrictions. Direct reuse failed the source comparison. No build, installation or host/client testing was required for the source audit or performed. All six dispositions are approved and unresolved material is excluded. Evidence commit: `bfcc51f61017204a26a72d3561102179b6fa8c4d`. |
 | P0-02 | PASS | [Target installation inventory and compatibility matrix](docs/P0-02-TARGET-INVENTORY.md). Verified local executable and pak identities, compared the base package against the confirmed 0.9.0n reference, and inspected representative cooked exports. Official upload 20450350 matches the static inventory byte-for-byte for the launcher, shipping executable and base pak. Owner confirmed clean launch and new-world load. The expanded inventory/save matrix distinguishes owner observations, reproducible static checks and open questions for P2/P6. |
-| P0-03 | IN PROGRESS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native artifact and owner startup/shutdown evidence pending. |
+| P0-03 | AWAITING OWNER TEST RESULTS | [Offline build check and loader findings](docs/P0-03-BUILD-BOOTSTRAP.md). Four static cases passed. Owner approved loader evaluation with optional cheat, console and debug mods excluded, ABI review before reuse and a GitHub Actions native build. Native build and offline harness passed at `55cb2eccd701f1873fdbad9ed88a70a6771addec`. The downloaded artifact checksum and fresh local test copy are verified. Owner startup, shutdown and vanilla evidence are pending. |
 
 The initial repository URL returned `Repository not found` from Git and failed authenticated lookup. The owner supplied `Kasimir420/VotV-Multiplayer`, which was cloned successfully at `c241827fd30303d6a59895f24fbc0d39b76fcf28`. This access blocker is resolved.
 
@@ -56,10 +56,10 @@ The owner explicitly accepted P0-02 and approved both P0-03 dispositions on 2026
 
 | ID | Task | Requirement and expected result | Observed evidence and impact | Proposed disposition | Status |
 | --- | --- | --- | --- | --- | --- |
-| P0-03-D01 | P0-03 | D14 and the P0-01 disposition exclude gameplay cheats. The test loader setup must preserve vanilla gameplay. | The pinned UE4SS v4.0.0 developer archive enables `CheatManagerEnablerMod`, `ConsoleCommandsMod` and `ConsoleEnablerMod` in `ue4ss/Mods/mods.txt` by default. Using the stock setup would violate the loader test boundary. | Evaluate the official loader alone in a separate copy with optional mods absent or disabled. Keep those mods out of all VoidRelay artifacts. Qualify the exact loader and lifecycle through the owner test gate. | APPROVED / minimal loader only |
-| P0-03-D02 | P0-03 | P0-03 requires a clean reproducible native build. | Visual Studio is installed locally without the required x64 C++ workload. `vswhere -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64` returned no install and `vcvars64.bat` was absent. The offline file identity check is complete. | Use the repository's enabled GitHub Actions with an explicit Windows C++ toolchain for the native artifact. Record the runner and compiler versions, build output and owner test instructions. | APPROVED / use GitHub Actions |
+| P0-03-D01 | P0-03 | D14 and the P0-01 disposition exclude gameplay cheats. The test loader setup must preserve vanilla gameplay. | The pinned UE4SS v4.0.0 developer archive enables `CheatManagerEnablerMod`, `ConsoleCommandsMod` and `ConsoleEnablerMod` in `ue4ss/Mods/mods.txt` by default. Using the stock setup would violate the loader test boundary. | Evaluate the official loader alone in a separate copy with optional mods absent or disabled. Keep those mods out of all VoidRelay artifacts. Qualify the exact loader and lifecycle through the owner test gate. | RESOLVED / minimal test installation inspected |
+| P0-03-D02 | P0-03 | P0-03 requires a clean reproducible native build. | Visual Studio is installed locally without the required x64 C++ workload. `vswhere -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64` returned no install and `vcvars64.bat` was absent. The offline file identity check is complete. | Use the repository's enabled GitHub Actions with an explicit Windows C++ toolchain for the native artifact. Record the runner and compiler versions, build output and owner test instructions. | RESOLVED / hosted native build passed |
 
-| P0-03-D03 | P0-03 | Review the candidate ABI before adopting any upstream code. | The official source SDK build references an inaccessible UEPseudo submodule. The v4.0.0 loader also adds a nonvirtual address-keyed callback dispatcher alongside legacy virtual dispatch. | Restrict the original bootstrap to the audited, exact v4.0.0 runtime and its minimal lifecycle callbacks. Import no Multivoid implementation. Qualify startup and shutdown by owner test. | SDK source route blocked / pinned binary evaluation in progress |
+| P0-03-D03 | P0-03 | Review the candidate ABI before adopting any upstream code. | The official source SDK build references an inaccessible UEPseudo submodule. The v4.0.0 loader also adds a nonvirtual address-keyed callback dispatcher alongside legacy virtual dispatch. | Restrict the original bootstrap to the audited, exact v4.0.0 runtime and its minimal lifecycle callbacks. Import no Multivoid implementation. Qualify startup and shutdown by owner test. | Pinned ABI source review complete / owner runtime evidence pending |
 
 ## README update requests
 
